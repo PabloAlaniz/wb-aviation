@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>PabloAlaniz/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Astro, its integrations and the PWA plugin move together.",
+      "matchPackageNames": [
+        "astro",
+        "@astrojs/**",
+        "@vite-pwa/**"
+      ],
+      "groupName": "astro"
+    }
+  ]
+}
