@@ -4,7 +4,7 @@
  * 35 kg); every user can change them to their own operator's values.
  * Values are kept in lbs, like the rest of the calculation state.
  */
-import { KG_PER_LB, trimNumber } from "./units"
+import { KG_PER_LB, trimNumber } from "./units.js"
 
 /** @typedef {"crew" | "adult" | "child"} StandardWeightKey */
 /** @typedef {Record<StandardWeightKey, number>} StandardWeights */

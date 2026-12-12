@@ -1,4 +1,4 @@
-import { seatKind } from "../utils/standardWeights"
+import { seatKind } from "../utils/standardWeights.js"
 
 /**
  * Aircraft database for W&B calculations.
