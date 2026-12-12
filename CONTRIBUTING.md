@@ -6,7 +6,7 @@ Thanks for your interest! This guide covers running the project, keeping CI gree
 
 ## Getting started
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 22.23+ (26 LTS recommended, see `.nvmrc`) and npm.
 
 ```bash
 git clone https://github.com/PabloAlaniz/wb-aviation.git
