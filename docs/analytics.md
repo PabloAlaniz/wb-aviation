@@ -56,7 +56,7 @@ ORDER BY n DESC
 
 ## Reporte semanal
 
-`scripts/stats.mjs` (Node 22, sin dependencias) imprime en Markdown los
+`scripts/stats.mjs` (Node 26, sin dependencias) imprime en Markdown los
 últimos 7 días:
 
 - **GitHub**: estrellas, forks, vistas y clones (total / únicos sumados por día).

@@ -7,7 +7,7 @@ mantener la calidad y, sobre todo, **agregar aeronaves de forma segura**.
 
 ## Requisitos
 
-- Node.js 20+
+- Node.js 22.23+ (recomendado 26 LTS, ver `.nvmrc`)
 - npm
 
 ## Puesta en marcha
