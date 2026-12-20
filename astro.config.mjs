@@ -34,6 +34,11 @@ const lastmod = sitemapLastmod({
     .map((path) => ({ path, updated: PAGES_UPDATED })),
 })
 
+// Every page under a locale folder (/es/..., /en/...). Kept in sync with the
+// literal in the runtime caching urlPattern, which is serialized into sw.js and
+// cannot read ROUTE_LOCALES.
+const LOCALE_PAGE_PATTERN = new RegExp(`^/(?:${ROUTE_LOCALES.join("|")})/`)
+
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   output: "static",
@@ -95,15 +100,44 @@ export default defineConfig({
         startUrl: "/",
       }),
       generateSW: {
-        // Precache every page so all localized calculators work offline.
-        // The root web manifest is added to the precache by the plugin; the
-        // localized ones (/{lang}/manifest.webmanifest) are matched here.
-        globPatterns: ["**/*.{js,css,html,svg,ico}", "*/manifest.webmanifest", "pwa-*.png"],
-        // Offline navigations to an unknown URL fall back to the root
-        // calculator (it redirects to the preferred language).
+        // Precache only the app shell, so the first install stays light on
+        // mobile: every JS/CSS chunk, the icons and web manifests, the root
+        // calculator (/index.html, also the offline fallback) and the 6 locale
+        // homes (/{lang}/index.html). The root web manifest is added by the
+        // plugin; the localized ones (/{lang}/manifest.webmanifest) are matched
+        // here. Aircraft, guide, glossary and methodology pages are cached at
+        // runtime when visited (see runtimeCaching).
+        globPatterns: [
+          "_astro/**/*.{js,css,svg,ico}",
+          "index.html",
+          "*/index.html",
+          "*/manifest.webmanifest",
+          "pwa-*.png",
+        ],
+        // Offline navigations to an unknown URL outside the locale folders fall
+        // back to the root calculator (it redirects to the preferred language).
         navigateFallback: "/index.html",
         // Plain files (llms.txt, sitemaps, IndexNow key) are never app pages.
-        navigateFallbackDenylist: [/\.(txt|xml|webmanifest)$/],
+        // Locale pages are left to the runtime route below, which falls back
+        // to the same root calculator when offline and not cached: a
+        // NavigationRoute would answer them before it, online too.
+        navigateFallbackDenylist: [/\.(txt|xml|webmanifest)$/, LOCALE_PAGE_PATTERN],
+        runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) =>
+              request.mode === "navigate" && /^\/(?:es|en|pt|it|fr|de)\//.test(url.pathname),
+            // Fresh page when online; the cached copy after 3 s without an
+            // answer or offline; the root calculator if never visited.
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "pages",
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 60, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+              precacheFallback: { fallbackURL: "/index.html" },
+            },
+          },
+        ],
       },
       // Pages are built as /es/x/index.html and served as /es/x/: precache them
       // under the trailing-slash URL, otherwise every navigation misses the
