@@ -12,6 +12,7 @@
 import Base from "../layouts/Base.astro"
 import LanguageNav from "../components/LanguageNav.astro"
 import Calculator from "../components/Calculator.astro"
+import { inlineScriptHash } from "../utils/cspHash"
 import { siteLocales } from "../i18n/site"
 import {
   DEFAULT_ROUTE_LOCALE,
@@ -30,6 +31,8 @@ const redirectScript = `(function () {
     if (target) location.replace(target + location.hash)
   } catch (e) {}
 })()`
+// is:inline: allowed by its hash in the page's <meta> CSP.
+Astro.csp?.insertScriptHash(inlineScriptHash(redirectScript))
 ---
 
 <Base

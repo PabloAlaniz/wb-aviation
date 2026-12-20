@@ -16,6 +16,7 @@ import { guideTranslationGroups } from "./src/content/guides/registry.js"
 import { aircraftData } from "./src/data/aircraft.js"
 import { pwaManifest } from "./src/utils/pwaManifest.js"
 import { guideFrontmatterDates, sitemapLastmod } from "./src/utils/sitemapLastmod.js"
+import { ASTRO_CSP } from "./src/utils/securityHeaders.js"
 
 // <lastmod> of every page: aircraft data verification and guide update dates.
 const guidesDir = new URL("./src/content/guides/", import.meta.url)
@@ -40,6 +41,10 @@ export default defineConfig({
   site: SITE_URL,
   // Every localized page lives in a folder: /es/cessna-172s/ -> es/cessna-172s/index.html
   build: { format: "directory" },
+  // <meta> Content Security Policy with the hash of every inline script, so
+  // scripts need no 'unsafe-inline'. The header policy of functions/_middleware.js
+  // leaves scripts to it (src/utils/securityHeaders.js).
+  security: { csp: ASTRO_CSP },
   i18n: {
     locales: [...ROUTE_LOCALES],
     defaultLocale: DEFAULT_ROUTE_LOCALE,

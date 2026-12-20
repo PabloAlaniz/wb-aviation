@@ -11,6 +11,7 @@ import { absoluteUrl, ROUTE_LOCALES, type RouteLocale } from "../utils/routes"
 import { serializeJsonLd } from "../utils/seoContent"
 import { manifestPath } from "../utils/pwaManifest"
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, ogImagePath } from "../utils/ogImage"
+import { inlineScriptHash } from "../utils/cspHash"
 
 interface Props {
   /** Page language (html lang, og:locale). */
@@ -57,6 +58,15 @@ const image = absoluteUrl(ogImage)
 const ogLocale = siteLocales[lang].seo.ogLocale
 const ogAlternates = ROUTE_LOCALES.filter((l) => l !== lang).map((l) => siteLocales[l].seo.ogLocale)
 const siteName = siteLocales[lang].seo.siteName
+
+// Runs before the island loads (is:inline). Its hash goes into the page's
+// <meta> CSP: Astro only hashes the scripts it processes itself.
+const pinLocaleScript = `(function (locale) {
+  try { localStorage.setItem("wb-locale", locale) } catch (e) {}
+  // Mirrored in a cookie so the server-side redirect of "/" honors it.
+  document.cookie = "wb-locale=" + locale + "; Path=/; Max-Age=31536000; SameSite=Lax"
+})(${JSON.stringify(lang)})`
+if (pinLocale) Astro.csp?.insertScriptHash(inlineScriptHash(pinLocaleScript))
 ---
 
 <!doctype html>
@@ -64,18 +74,7 @@ const siteName = siteLocales[lang].seo.siteName
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    {
-      pinLocale && (
-        <script is:inline define:vars={{ pinnedLocale: lang }}>
-          try {
-            localStorage.setItem("wb-locale", pinnedLocale)
-          } catch (e) {}
-          // Mirrored in a cookie so the server-side redirect of "/" honors it.
-          document.cookie =
-            "wb-locale=" + pinnedLocale + "; Path=/; Max-Age=31536000; SameSite=Lax"
-        </script>
-      )
-    }
+    {pinLocale && <script is:inline set:html={pinLocaleScript} />}
     <slot name="head-start" />
     <link rel="icon" type="image/png" href="/pwa-192.png" />
     <link rel="apple-touch-icon" href="/pwa-192.png" />
