@@ -3,6 +3,7 @@ import { createPortal, flushSync } from "react-dom"
 import { Printer } from "lucide-react"
 import { LoadSheet } from "./LoadSheet"
 import { LoadSheetForm } from "./LoadSheetForm"
+import { preloadCGEnvelopeChart } from "./preloadCGEnvelopeChart"
 import { messages as m } from "../i18n"
 import { trackEvent } from "../analytics"
 import { useLocalStorage } from "../hooks/useLocalStorage"
@@ -83,11 +84,24 @@ export function LoadSheetPanel({ units = "imperial", ...sheetProps }) {
 
   useEffect(() => {
     if (!printPending) return
-    const timer = window.setTimeout(() => {
-      setPrintPending(false)
-      window.print()
-    }, PRINT_DELAY_MS)
-    return () => window.clearTimeout(timer)
+    let cancelled = false
+    /** @type {number | undefined} */
+    let timer
+    // Wait for the lazily loaded chart chunk (normally already there), so the
+    // sheet never prints its placeholder; print anyway if it fails to load.
+    preloadCGEnvelopeChart()
+      .catch(() => {})
+      .then(() => {
+        if (cancelled) return
+        timer = window.setTimeout(() => {
+          setPrintPending(false)
+          window.print()
+        }, PRINT_DELAY_MS)
+      })
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
   }, [printPending])
 
   const handlePrint = () => {
