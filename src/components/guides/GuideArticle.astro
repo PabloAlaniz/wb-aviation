@@ -10,7 +10,7 @@ import LanguageNav from "../LanguageNav.astro"
 import GuidesFooter from "./GuidesFooter.astro"
 import FuelConverter from "./FuelConverter.jsx"
 import "./guide-prose.css"
-import { locales } from "../../i18n"
+import { siteLocales } from "../../i18n/site"
 import { aircraftData } from "../../data/aircraft"
 import { GUIDES, findGuide } from "../../content/guides/registry"
 import {
@@ -40,7 +40,7 @@ interface Props {
 const { entry, titles } = Astro.props
 const { data } = entry
 const lang = data.lang as RouteLocale
-const m = locales[lang]
+const m = siteLocales[lang]
 const g = m.guides
 const { Content } = await render(entry)
 
@@ -131,7 +131,7 @@ const otherGuides = GUIDES.filter((other) => other.key !== guide.key)
           </p>
         </header>
 
-        {data.tool === "fuel-converter" && <FuelConverter client:visible lang={lang} />}
+        {data.tool === "fuel-converter" && <FuelConverter client:visible lang={lang} fuelConversions={m.fuelConversions} />}
 
         <div class="guide-prose">
           <Content />

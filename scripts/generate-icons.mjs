@@ -3,26 +3,14 @@
  * external dependencies: blue background with a simple white airplane glyph.
  * Run with: node scripts/generate-icons.mjs
  */
-import { deflateSync } from "node:zlib"
+import { crc32, deflateSync } from "node:zlib"
 import { writeFileSync, mkdirSync } from "node:fs"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { join } from "node:path"
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..")
+const root = join(import.meta.dirname, "..")
 
 const BLUE = [37, 99, 235, 255] // tailwind blue-600
 const WHITE = [255, 255, 255, 255]
-
-function crc32(buf) {
-  let crc = 0xffffffff
-  for (let i = 0; i < buf.length; i++) {
-    crc ^= buf[i]
-    for (let k = 0; k < 8; k++) {
-      crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
-    }
-  }
-  return (crc ^ 0xffffffff) >>> 0
-}
 
 function chunk(type, data) {
   const len = Buffer.alloc(4)

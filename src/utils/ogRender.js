@@ -14,11 +14,11 @@ import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, buildOgTree } from "./ogImage.js"
 // Resolve from the project root: the prerender bundle lives elsewhere.
 const require = createRequire(join(cwd(), "package.json"))
 
-/** Inter (SIL OFL 1.1, via @fontsource/inter). satori reads WOFF, not WOFF2. */
+/** Inter (SIL OFL 1.1, via @fontsource/inter). satori reads TTF, OTF, WOFF and WOFF2. */
 const FONT_FILES = /** @type {const} */ ([
-  [400, "@fontsource/inter/files/inter-latin-400-normal.woff"],
-  [700, "@fontsource/inter/files/inter-latin-700-normal.woff"],
-  [800, "@fontsource/inter/files/inter-latin-800-normal.woff"],
+  [400, "@fontsource/inter/files/inter-latin-400-normal.woff2"],
+  [700, "@fontsource/inter/files/inter-latin-700-normal.woff2"],
+  [800, "@fontsource/inter/files/inter-latin-800-normal.woff2"],
 ])
 
 /** @type {Promise<import('satori').Font[]> | undefined} */

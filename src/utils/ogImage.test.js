@@ -12,7 +12,7 @@ import {
   ogImagePath,
 } from "./ogImage"
 import { aircraftData } from "../data/aircraft"
-import { locales } from "../i18n"
+import { siteLocales } from "../i18n/site"
 import { ROUTE_LOCALES } from "./routes"
 
 const square = [
@@ -140,7 +140,7 @@ describe("formatTcds", () => {
 
 describe("ogContent", () => {
   it("describes an aircraft image with name, TCDS and its own envelope", () => {
-    const content = ogContent(locales.es.seo, aircraftData, "cessna-152")
+    const content = ogContent(siteLocales.es.seo, aircraftData, "cessna-152")
     expect(content.title).toBe("Peso y balance")
     expect(content.aircraftName).toBe(aircraftData["cessna-152"].name)
     expect(content.tcds).toBe(aircraftData["cessna-152"].tcds)
@@ -149,19 +149,19 @@ describe("ogContent", () => {
   })
 
   it("describes the generic image with the tagline and a sample envelope", () => {
-    const content = ogContent(locales.pt.seo, aircraftData)
+    const content = ogContent(siteLocales.pt.seo, aircraftData)
     expect(content.title).toBe("Peso e balanceamento")
     expect(content.aircraftName).toBeUndefined()
-    expect(content.tagline).toBe(locales.pt.seo.og.tagline)
+    expect(content.tagline).toBe(siteLocales.pt.seo.og.tagline)
     expect(content.envelope).toBe(aircraftData[GENERIC_ENVELOPE_AIRCRAFT].cgEnvelope.points)
   })
 
   it("rejects an unknown aircraft", () => {
-    expect(() => ogContent(locales.en.seo, aircraftData, "nope")).toThrow(/nope/)
+    expect(() => ogContent(siteLocales.en.seo, aircraftData, "nope")).toThrow(/nope/)
   })
 
   it("has localized titles for every route locale", () => {
-    const titles = ROUTE_LOCALES.map((lang) => ogContent(locales[lang].seo, aircraftData).title)
+    const titles = ROUTE_LOCALES.map((lang) => ogContent(siteLocales[lang].seo, aircraftData).title)
     expect(titles).toEqual([
       "Peso y balance",
       "Weight and balance",
@@ -175,7 +175,7 @@ describe("ogContent", () => {
 
 describe("buildOgTree", () => {
   it("renders a 1200x630 root with title, name, TCDS, envelope and footer", () => {
-    const tree = buildOgTree(ogContent(locales.en.seo, aircraftData, "cessna-172s"))
+    const tree = buildOgTree(ogContent(siteLocales.en.seo, aircraftData, "cessna-172s"))
     expect(tree.props.style).toMatchObject({ width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT })
     const all = texts(tree)
     expect(all).toContain("Weight and balance")
@@ -188,7 +188,7 @@ describe("buildOgTree", () => {
   })
 
   it("renders the tagline on the generic image", () => {
-    const tree = buildOgTree(ogContent(locales.es.seo, aircraftData))
-    expect(texts(tree)).toContain(locales.es.seo.og.tagline)
+    const tree = buildOgTree(ogContent(siteLocales.es.seo, aircraftData))
+    expect(texts(tree)).toContain(siteLocales.es.seo.og.tagline)
   })
 })

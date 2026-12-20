@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/Card"
 import { SimpleSelect } from "./components/Select"
 import { Label } from "./components/Input"
 import { Separator } from "./components/Separator"
-import { CGEnvelopeChart } from "./components/CGEnvelopeChart"
+import { LazyCGEnvelopeChart } from "./components/LazyCGEnvelopeChart"
+import { preloadCGEnvelopeChart } from "./components/preloadCGEnvelopeChart"
 import { StationForm } from "./components/StationForm"
 import { AircraftInfo } from "./components/AircraftInfo"
 import { ResultsPanel, TakeoffVerdict } from "./components/ResultsPanel"
@@ -103,13 +104,29 @@ export default function App({ initialAircraft, locale } = {}) {
   const [hasShareParam] = useState(
     () => typeof window !== "undefined" && readShareParam(window.location.search) !== null
   )
-  useEffect(() => {
+  const preselectPageAircraft = useEffectEvent(() => {
     if (hasShareParam || !initialAircraft || !(initialAircraft in aircraftData)) return
     if (initialAircraft === selectedAircraft) return
     setSelectedAircraft(initialAircraft)
     setWeights(emptyWeightsFor(aircraftData[initialAircraft]))
-    // one-shot on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })
+  // one-shot on mount
+  useEffect(() => {
+    preselectPageAircraft()
+  }, [])
+
+  // The envelope chart (Recharts) is a separate chunk. It starts loading as
+  // soon as the chart renders; also fetch it once the page is idle when it
+  // doesn't (no aircraft or results yet), so it's ready for the load sheet
+  // and print.
+  useEffect(() => {
+    const preload = () => void preloadCGEnvelopeChart().catch(() => {})
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(preload, { timeout: 2000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = window.setTimeout(preload, 200)
+    return () => window.clearTimeout(timer)
   }, [])
 
   const shared = useSharedCalculation({
@@ -377,7 +394,7 @@ export default function App({ initialAircraft, locale } = {}) {
 
                   <div className="space-y-3">
                     <h3 className="font-semibold text-center">{m.app.envelopeSectionTitle}</h3>
-                    <CGEnvelopeChart
+                    <LazyCGEnvelopeChart
                       aircraft={aircraft}
                       currentCG={results.centerOfGravity}
                       currentWeight={results.totalWeight}

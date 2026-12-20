@@ -298,7 +298,16 @@ describe("LoadSheetPanel", () => {
   })
 
   it("mounts the sheet, tracks pdf_export and opens the print dialog", async () => {
-    const print = vi.spyOn(window, "print").mockImplementation(() => {})
+    // The chart is loaded lazily: printing must wait for it, never print the placeholder
+    /** @type {boolean[]} */
+    const chartAtPrint = []
+    const print = vi.spyOn(window, "print").mockImplementation(() => {
+      const sheet = screen.getByTestId("load-sheet")
+      chartAtPrint.push(
+        sheet.querySelector(".recharts-wrapper") !== null &&
+          sheet.querySelector('[data-testid="cg-envelope-placeholder"]') === null
+      )
+    })
     const plausible = vi.fn()
     window.plausible = plausible
     render(<LoadSheetPanel {...sheetProps()} units="metric" />)
@@ -309,7 +318,9 @@ describe("LoadSheetPanel", () => {
 
     expect(plausible).toHaveBeenCalledWith("pdf_export", { props: { units: "metric" } })
     expect(screen.getByTestId("load-sheet")).toBeInTheDocument()
-    await waitFor(() => expect(print).toHaveBeenCalledTimes(1))
+    // First import of the chart chunk (Recharts) can be slow in the test runner
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1), { timeout: 10_000 })
+    expect(chartAtPrint).toEqual([true])
   })
 
   it("mounts the sheet when the browser prints without the button", () => {

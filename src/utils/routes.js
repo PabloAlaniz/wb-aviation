@@ -4,6 +4,11 @@
  *                          preferred language unless it carries ?s / ?fleet)
  *   /{locale}/             localized landing + calculator
  *   /{locale}/{aircraft}/  localized page for one built-in aircraft
+ *   /{locale}/{GLOSSARY_SLUG|ABOUT_SLUG}/        glossary, methodology
+ *   /{locale}/{GUIDES_DIR}/[{slug}/]             guides index and guides
+ *
+ * The pages are dynamic routes over ROUTE_LOCALES (src/pages/[lang]/**), so
+ * a locale needs no page files of its own: its slugs here are enough.
  *
  * Pure functions (no globals) so they can be used from Astro pages at build
  * time, from the React island and from unit tests.

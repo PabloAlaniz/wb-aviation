@@ -1,4 +1,31 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
+
+/**
+ * Read and validate a persisted value.
+ * @template T
+ * @param {string} key
+ * @param {T} initialValue
+ * @param {((value: unknown) => boolean) | undefined} validate
+ * @returns {T}
+ */
+function readStored(key, initialValue, validate) {
+  let stored
+  try {
+    stored = window.localStorage.getItem(key)
+  } catch {
+    return initialValue
+  }
+  if (stored === null) return initialValue
+  let parsed
+  let valid = true
+  try {
+    parsed = JSON.parse(stored)
+    if (validate) valid = validate(parsed)
+  } catch {
+    return initialValue
+  }
+  return valid ? parsed : initialValue
+}
 
 /**
  * useState variant persisted in localStorage.
@@ -11,31 +38,31 @@ import { useState } from "react"
  * @returns {[T, (next: T | ((prev: T) => T)) => void, () => void]} - [value, setValue, reset]
  */
 export function useLocalStorage(key, initialValue, validate) {
-  const [value, setValue] = useState(
-    /** @returns {T} */ () => {
-      try {
-        const stored = window.localStorage.getItem(key)
-        if (stored === null) return initialValue
-        const parsed = JSON.parse(stored)
-        if (validate && !validate(parsed)) return initialValue
-        return parsed
-      } catch {
-        return initialValue
-      }
-    }
+  // `persist` marks values set through the setter: only those are written,
+  // so mounting (or resetting) never writes the initial value to storage.
+  const [state, setState] = useState(
+    /** @returns {{ value: T, persist: boolean }} */ () => ({
+      value: readStored(key, initialValue, validate),
+      persist: false,
+    })
   )
 
+  // Writing from an effect keeps the state updater pure (it may run twice in
+  // StrictMode) and writes once per commit, even after batched updates.
+  useEffect(() => {
+    if (!state.persist) return
+    try {
+      window.localStorage.setItem(key, JSON.stringify(state.value))
+    } catch {
+      // storage full or blocked: keep working in memory only
+    }
+  }, [key, state])
+
   const setAndStore = (/** @type {T | ((prev: T) => T)} */ next) => {
-    setValue((prev) => {
-      const resolved =
-        typeof next === "function" ? /** @type {(prev: T) => T} */ (next)(prev) : next
-      try {
-        window.localStorage.setItem(key, JSON.stringify(resolved))
-      } catch {
-        // storage full or blocked: keep working in memory only
-      }
-      return resolved
-    })
+    setState((prev) => ({
+      value: typeof next === "function" ? /** @type {(prev: T) => T} */ (next)(prev.value) : next,
+      persist: true,
+    }))
   }
 
   const reset = () => {
@@ -44,8 +71,8 @@ export function useLocalStorage(key, initialValue, validate) {
     } catch {
       // ignore: nothing to clean if storage is unavailable
     }
-    setValue(initialValue)
+    setState({ value: initialValue, persist: false })
   }
 
-  return [value, setAndStore, reset]
+  return [state.value, setAndStore, reset]
 }

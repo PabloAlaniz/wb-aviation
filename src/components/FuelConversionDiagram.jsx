@@ -1,4 +1,3 @@
-import { messages as defaultMessages } from "../i18n"
 import { formatFactor, fuelConversionTable } from "../utils/fuelConversions"
 
 /** @typedef {import("../utils/fuelConversions").FuelUnit} FuelUnit */
@@ -64,7 +63,7 @@ function boxEdge(a, b, gap) {
  * white; factors that depend on the fuel are highlighted.
  * @param {{
  *   fuelType?: import("../types").FuelType,
- *   messages?: typeof defaultMessages,
+ *   fuelConversions: import("../i18n").Messages["fuelConversions"],
  *   decimalSeparator?: string,
  *   printable?: boolean,
  *   className?: string,
@@ -72,12 +71,11 @@ function boxEdge(a, b, gap) {
  */
 export function FuelConversionDiagram({
   fuelType,
-  messages = defaultMessages,
+  fuelConversions: fc,
   decimalSeparator = ".",
   printable = false,
   className = "",
 }) {
-  const fc = messages.fuelConversions
   const table = fuelConversionTable(fuelType)
   const fuel = fuelType === "jet-a" ? "Jet A" : "AVGAS"
   const accent = printable ? "#000" : "#1d4ed8"
@@ -171,7 +169,9 @@ export function FuelConversionDiagram({
         ))}
 
         <text x="300" y="362" textAnchor="middle" fontSize="15" fill={ink}>
-          {fc.diagramNote(fuel, formatFactor(table.l.kg, decimalSeparator))}
+          {fc.diagramNote
+            .replace("{fuel}", fuel)
+            .replace("{density}", formatFactor(table.l.kg, decimalSeparator))}
         </text>
       </svg>
     </figure>

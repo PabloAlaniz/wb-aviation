@@ -68,7 +68,7 @@ componentes**, solo datos. Seguí la guía completa en
 
 ## Agregar una guía
 
-Las guías viven en `src/content/guides/{es,en,pt}/*.md` (colección `guides`,
+Las guías viven en `src/content/guides/{es,en,pt,it,fr,de}/*.md` (colección `guides`,
 `src/content.config.ts`); los slugs localizados están en
 `src/content/guides/registry.js` (también alimenta los hreflang del sitemap).
 
@@ -81,6 +81,23 @@ El ejemplo resuelto del Cessna 152 está en `src/content/guides/examples.js`;
 `guides.test.js` lo pasa por `calculateWeightBalance`/`calculateFlightPhases`
 y busca los resultados en las tres guías, así que si cambian los datos del 152
 el test obliga a actualizar el texto.
+
+## Agregar un idioma
+
+Copiar `src/i18n/es.js` a `src/i18n/<locale>.js` y `src/i18n/site/es.js` a
+`src/i18n/site/<locale>.js`, traducir los valores y registrarlos en
+`src/i18n/index.js` y `src/i18n/site/index.js` (los mensajes de `site/` son
+solo de build: las islas no deben importarlos). Después sumar el locale a
+`ROUTE_LOCALES` en `src/utils/routes.js` con sus slugs localizados en
+`GUIDES_DIR`, `GLOSSARY_SLUG` y `ABOUT_SLUG`, su slug de cada guía en
+`src/content/guides/registry.js` y las traducciones en
+`src/content/guides/<locale>/`.
+
+No hay archivos de páginas para copiar: cada ruta de `src/pages/[lang]/`
+(landing, aeronaves, guías, glosario, metodología, manifest) genera sus
+páginas desde `ROUTE_LOCALES` en `getStaticPaths`. Varias comparten el patrón
+`/{lang}/{segmento}/`, así que un slug no puede coincidir con el id de una
+aeronave ni con otro slug del mismo idioma (lo verifica `routes.test.js`).
 
 ## Reportar problemas
 

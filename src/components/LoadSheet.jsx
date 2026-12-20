@@ -1,4 +1,4 @@
-import { CGEnvelopeChart } from "./CGEnvelopeChart"
+import { LazyCGEnvelopeChart } from "./LazyCGEnvelopeChart"
 import { FuelConversionDiagram } from "./FuelConversionDiagram"
 import { messages as m } from "../i18n"
 import { resolveStationLabel } from "../utils/stationLabel"
@@ -238,7 +238,7 @@ export function LoadSheet({
         <div className="space-y-3">
           <section className={section}>
             <h2 className={heading}>{ls.envelopeTitle}</h2>
-            <CGEnvelopeChart
+            <LazyCGEnvelopeChart
               aircraft={aircraft}
               currentCG={results.centerOfGravity}
               currentWeight={results.totalWeight}
@@ -292,7 +292,11 @@ export function LoadSheet({
           </section>
           <section className={section}>
             <h2 className={heading}>{m.fuelConversions.title}</h2>
-            <FuelConversionDiagram fuelType={aircraft.fuelType} printable />
+            <FuelConversionDiagram
+              fuelType={aircraft.fuelType}
+              fuelConversions={m.fuelConversions}
+              printable
+            />
           </section>
         </div>
       </div>
