@@ -94,7 +94,7 @@ export default defineConfig({
         lang: "es",
         startUrl: "/",
       }),
-      workbox: {
+      generateSW: {
         // Precache every page so all localized calculators work offline.
         // The root web manifest is added to the precache by the plugin; the
         // localized ones (/{lang}/manifest.webmanifest) are matched here.

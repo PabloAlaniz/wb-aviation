@@ -35,7 +35,7 @@ export function SafetyAlerts({ safetyChecks, units = "imperial" }) {
         >
           <div className="flex items-start gap-2">
             <AlertTriangle
-              className={`h-4 w-4 mt-0.5 flex-shrink-0 ${
+              className={`h-4 w-4 mt-0.5 shrink-0 ${
                 warning.severity === "high"
                   ? "text-red-600"
                   : warning.severity === "medium"
@@ -51,7 +51,7 @@ export function SafetyAlerts({ safetyChecks, units = "imperial" }) {
       {safetyChecks.recommendations.map((rec, index) => (
         <div key={index} className="p-3 rounded-lg border bg-gray-50 border-gray-200">
           <div className="flex items-start gap-2">
-            <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0 text-gray-600" />
+            <CheckCircle className="h-4 w-4 mt-0.5 shrink-0 text-gray-600" />
             <p className="text-sm text-gray-800">
               {localizeSafetyMessage(rec, safetyChecks, units)}
             </p>

@@ -35,7 +35,7 @@ export function SelectTrigger({ children, onClick, id, isOpen }) {
       onClick={onClick}
       aria-haspopup="listbox"
       aria-expanded={isOpen}
-      className="flex h-10 w-full items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 text-sm ring-offset-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-950 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex h-10 w-full items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 text-sm ring-offset-white placeholder:text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-gray-950 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {children}
       <ChevronDown className="h-4 w-4 opacity-50" aria-hidden="true" />
@@ -66,7 +66,7 @@ export function SelectContent({ children, isOpen }) {
   return (
     <div
       role="listbox"
-      className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
+      className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black/5 focus:outline-hidden sm:text-sm"
     >
       {children}
     </div>
@@ -87,7 +87,7 @@ export function SelectItem({ value, children, onSelect, isSelected }) {
       role="option"
       aria-selected={isSelected}
       tabIndex={0}
-      className="relative cursor-pointer select-none py-2 px-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+      className="relative cursor-pointer select-none py-2 px-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-hidden"
       onClick={() => onSelect(value)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {

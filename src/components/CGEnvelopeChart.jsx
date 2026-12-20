@@ -214,11 +214,14 @@ export function CGEnvelopeChart({
             <Tooltip content={<CustomTooltip units={units} />} />
 
             {/* Leyenda arriba: no compite con los ticks ni el título del eje X */}
+            {/* Print: pinned 8px from the top (its height is reserved in the margin);
+                `position` anchors the legend by its bottom edge (translate -100%),
+                so keep only the horizontal centering. */}
             <Legend
-              verticalAlign="top"
+              position="top"
               wrapperStyle={
                 size
-                  ? { top: 8, fontSize: 11, lineHeight: "16px" }
+                  ? { top: 8, transform: "translateX(-50%)", fontSize: 11, lineHeight: "16px" }
                   : { paddingBottom: 8, fontSize: 11 }
               }
             />
