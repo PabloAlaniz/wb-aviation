@@ -1,5 +1,4 @@
 import { useState } from "react"
-import { locales } from "../../i18n/catalogs"
 import { FUEL_UNITS, convertFuel } from "../../utils/fuelConversions"
 import { FuelConversionDiagram } from "../FuelConversionDiagram"
 
@@ -14,10 +13,14 @@ const FUEL_TYPES = ["avgas", "jet-a"]
  * AVGAS or Jet A, plus a quick calculator (type an amount in any unit and see
  * it in the others). Server-rendered and hydrated on the page
  * (`client:visible`).
- * @param {{ lang: keyof typeof locales }} props
+ * Gets only its page's strings as props (known at build time), so the guide
+ * page doesn't download any UI catalog.
+ * @param {{
+ *   lang: import("../../i18n").Locale,
+ *   fuelConversions: import("../../i18n").Messages["fuelConversions"],
+ * }} props
  */
-export default function FuelConverter({ lang }) {
-  const fc = locales[lang].fuelConversions
+export default function FuelConverter({ lang, fuelConversions: fc }) {
   const [fuelType, setFuelType] = useState(/** @type {FuelType} */ ("avgas"))
   const [unit, setUnit] = useState(/** @type {FuelUnit} */ ("l"))
   const [amount, setAmount] = useState("100")
@@ -55,7 +58,7 @@ export default function FuelConverter({ lang }) {
       </div>
       <FuelConversionDiagram
         fuelType={fuelType}
-        messages={locales[lang]}
+        fuelConversions={fc}
         decimalSeparator={lang === "en" ? "." : ","}
         className="rounded-md bg-white p-2"
       />

@@ -119,8 +119,8 @@ export const pt = {
       lb: "LIBRAS",
       kg: "QUILOS",
     },
-    diagramNote: (/** @type {string} */ fuel, /** @type {string} */ density) =>
-      `${fuel} ${density} kg/L · com a seta ×, contra ela ÷`,
+    // Plain text with placeholders: the guide page passes it to its island as a prop
+    diagramNote: "{fuel} {density} kg/L · com a seta ×, contra ela ÷",
     fuelDependent:
       "Os fatores destacados dependem do combustível; os demais são conversões de unidades fixas.",
     units: {

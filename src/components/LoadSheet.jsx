@@ -292,7 +292,11 @@ export function LoadSheet({
           </section>
           <section className={section}>
             <h2 className={heading}>{m.fuelConversions.title}</h2>
-            <FuelConversionDiagram fuelType={aircraft.fuelType} printable />
+            <FuelConversionDiagram
+              fuelType={aircraft.fuelType}
+              fuelConversions={m.fuelConversions}
+              printable
+            />
           </section>
         </div>
       </div>

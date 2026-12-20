@@ -131,7 +131,7 @@ const otherGuides = GUIDES.filter((other) => other.key !== guide.key)
           </p>
         </header>
 
-        {data.tool === "fuel-converter" && <FuelConverter client:visible lang={lang} />}
+        {data.tool === "fuel-converter" && <FuelConverter client:visible lang={lang} fuelConversions={m.fuelConversions} />}
 
         <div class="guide-prose">
           <Content />

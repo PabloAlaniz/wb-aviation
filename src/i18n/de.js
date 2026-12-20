@@ -121,8 +121,8 @@ export const de = {
       lb: "PFUND",
       kg: "KILOGRAMM",
     },
-    diagramNote: (/** @type {string} */ fuel, /** @type {string} */ density) =>
-      `${fuel} ${density} kg/L · in Pfeilrichtung ×, gegen die Pfeilrichtung ÷`,
+    // Plain text with placeholders: the guide page passes it to its island as a prop
+    diagramNote: "{fuel} {density} kg/L · in Pfeilrichtung ×, gegen die Pfeilrichtung ÷",
     fuelDependent:
       "Hervorgehobene Faktoren hängen vom Kraftstoff ab; die übrigen sind feste Einheitenumrechnungen.",
     units: {

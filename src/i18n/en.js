@@ -120,8 +120,8 @@ export const en = {
       lb: "POUNDS",
       kg: "KILOGRAMS",
     },
-    diagramNote: (/** @type {string} */ fuel, /** @type {string} */ density) =>
-      `${fuel} ${density} kg/L · along the arrow ×, against it ÷`,
+    // Plain text with placeholders: the guide page passes it to its island as a prop
+    diagramNote: "{fuel} {density} kg/L · along the arrow ×, against it ÷",
     fuelDependent: "Highlighted factors depend on the fuel; the rest are fixed unit conversions.",
     units: {
       usGal: "US gal",

@@ -119,8 +119,8 @@ export const fr = {
       lb: "LIVRES",
       kg: "KILOGRAMMES",
     },
-    diagramNote: (/** @type {string} */ fuel, /** @type {string} */ density) =>
-      `${fuel} ${density} kg/L · dans le sens de la flèche ×, à contresens ÷`,
+    // Plain text with placeholders: the guide page passes it to its island as a prop
+    diagramNote: "{fuel} {density} kg/L · dans le sens de la flèche ×, à contresens ÷",
     fuelDependent:
       "Les facteurs en surbrillance dépendent du carburant ; les autres sont des conversions d'unités fixes.",
     units: {

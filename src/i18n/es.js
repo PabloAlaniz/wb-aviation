@@ -121,8 +121,8 @@ export const es = {
       lb: "LIBRAS",
       kg: "KILOS",
     },
-    diagramNote: (/** @type {string} */ fuel, /** @type {string} */ density) =>
-      `${fuel} ${density} kg/L · con la flecha ×, en contra ÷`,
+    // Plain text with placeholders: the guide page passes it to its island as a prop
+    diagramNote: "{fuel} {density} kg/L · con la flecha ×, en contra ÷",
     fuelDependent:
       "Los factores resaltados dependen del combustible; el resto son conversiones de unidades fijas.",
     units: {
