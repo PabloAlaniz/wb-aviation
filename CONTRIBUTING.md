@@ -55,6 +55,8 @@ Guides live in `src/content/guides/{es,en,pt}/*.md` (collection `guides`, `src/c
 
 Copy `src/i18n/es.js` to `src/i18n/<locale>.js` and `src/i18n/site/es.js` to `src/i18n/site/<locale>.js`, translate the values and register them in `src/i18n/index.js` and `src/i18n/site/index.js`. The `site/` messages (SEO and guides) are build-time only: islands must not import them.
 
+Then add the locale to `ROUTE_LOCALES` in `src/utils/routes.js` with its localized slugs in `GUIDES_DIR`, `GLOSSARY_SLUG` and `ABOUT_SLUG`, its slug of every guide in `src/content/guides/registry.js` and the guide translations in `src/content/guides/<locale>/`. There are no page files to copy: every route under `src/pages/[lang]/` (landing, aircraft, guides, glossary, methodology, manifest) generates its pages from `ROUTE_LOCALES` in `getStaticPaths`. Several of those routes share the `/{lang}/{segment}/` pattern, so a slug must not equal an aircraft id or another slug of the same locale (`routes.test.js` checks it).
+
 ## Reporting problems
 
 Open an [issue](https://github.com/PabloAlaniz/wb-aviation/issues/new/choose). For calculation bugs, include the aircraft, the values you entered and the result you expected; a share link reproduces your exact loading.
