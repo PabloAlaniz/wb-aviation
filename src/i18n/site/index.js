@@ -5,9 +5,9 @@
  *
  * Never import this from a React component or anything a client island
  * reaches: those sections would be bundled into the browser JavaScript of
- * every page. Islands use `messages` / `locales` from src/i18n instead.
+ * every page. Islands use `messages` from src/i18n (or `locales` from src/i18n/catalogs) instead.
  */
-import { locales } from "../index.js"
+import { locales } from "../catalogs.js"
 import { es } from "./es.js"
 import { en } from "./en.js"
 import { pt } from "./pt.js"

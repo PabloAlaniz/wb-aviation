@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { locales } from "../../i18n"
+import { locales } from "../../i18n/catalogs"
 import { FUEL_UNITS, convertFuel } from "../../utils/fuelConversions"
 import { FuelConversionDiagram } from "../FuelConversionDiagram"
 

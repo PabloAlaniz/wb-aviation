@@ -81,7 +81,7 @@ El sistema incluye:
 - **Vitest 4.x + Testing Library** - Tests unitarios y de componentes
 - **ESLint 9.33.0 + Prettier** - Linter y formateo de código
 
-La interfaz usa un módulo de i18n (`src/i18n/`) para centralizar los textos; disponible en **español, inglés, portugués, italiano, francés y alemán**, con resolución automática por idioma del navegador y selector manual persistido. Para sumar un idioma: crear `src/i18n/<locale>.js` (textos del calculador) y `src/i18n/site/<locale>.js` (textos de SEO y guías, solo en build) y registrarlos en `src/i18n/index.js` y `src/i18n/site/index.js`.
+La interfaz usa un módulo de i18n (`src/i18n/`) para centralizar los textos; disponible en **español, inglés, portugués, italiano, francés y alemán**, con resolución automática por idioma del navegador y selector manual persistido. Para sumar un idioma: crear `src/i18n/<locale>.js` (textos del calculador) y `src/i18n/site/<locale>.js` (textos de SEO y guías, solo en build) y registrarlos en `src/i18n/index.js` (`localeNames` y los `loaders` diferidos), `src/i18n/catalogs.js` y `src/i18n/site/index.js`.
 
 ## 📦 Instalación
 

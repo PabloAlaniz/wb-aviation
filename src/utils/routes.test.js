@@ -20,7 +20,7 @@ import {
   localeSwitchPath,
   rootRedirectTarget,
 } from "./routes"
-import { locales } from "../i18n"
+import { locales } from "../i18n/catalogs"
 import { aircraftData } from "../data/aircraft"
 
 describe("route locales", () => {
