@@ -47,6 +47,23 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
+    // Islands ship to the browser: build-time-only page messages stay out.
+    files: ["src/**/*.jsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "i18n/site(/|$)",
+              message: "src/i18n/site holds build-time-only messages; islands use src/i18n.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: nodeFiles,
     languageOptions: { globals: globals.node },
   },

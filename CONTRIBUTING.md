@@ -53,7 +53,7 @@ Guides live in `src/content/guides/{es,en,pt}/*.md` (collection `guides`, `src/c
 
 ## Add a language
 
-Copy `src/i18n/es.js` to `src/i18n/<locale>.js`, translate the values and register it in `src/i18n/index.js`.
+Copy `src/i18n/es.js` to `src/i18n/<locale>.js` and `src/i18n/site/es.js` to `src/i18n/site/<locale>.js`, translate the values and register them in `src/i18n/index.js` and `src/i18n/site/index.js`. The `site/` messages (SEO and guides) are build-time only: islands must not import them.
 
 ## Reporting problems
 
