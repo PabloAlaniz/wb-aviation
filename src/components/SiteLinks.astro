@@ -4,7 +4,7 @@
  * language: guides (with their titles), glossary and methodology.
  */
 import { guidesFor } from "./guides/collection"
-import { locales } from "../i18n"
+import { siteLocales } from "../i18n/site"
 import { pagesContent } from "../content/pages"
 import {
   aboutPath,
@@ -19,7 +19,7 @@ interface Props {
 }
 
 const { lang } = Astro.props
-const g = locales[lang].guides
+const g = siteLocales[lang].guides
 const pages = pagesContent[lang]
 const { entries } = await guidesFor(lang)
 ---

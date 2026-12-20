@@ -5,10 +5,11 @@
  * so it lists the localized homes. Not indexed.
  */
 import Base from "../layouts/Base.astro"
-import { locales, localeNames } from "../i18n"
+import { localeNames } from "../i18n"
+import { siteLocales } from "../i18n/site"
 import { DEFAULT_ROUTE_LOCALE, ROUTE_LOCALES, guidesIndexPath, localePath } from "../utils/routes"
 
-const s = locales[DEFAULT_ROUTE_LOCALE].seo
+const s = siteLocales[DEFAULT_ROUTE_LOCALE].seo
 ---
 
 <Base lang="en" title={`404 | ${s.siteName}`} description="Page not found." path="/404.html" noindex>
@@ -25,11 +26,11 @@ const s = locales[DEFAULT_ROUTE_LOCALE].seo
               hreflang={locale}
               class="text-lg font-semibold text-blue-700 hover:underline"
             >
-              {locales[locale].seo.home.h1}
+              {siteLocales[locale].seo.home.h1}
             </a>
             <span aria-hidden="true" class="px-1 text-gray-400">·</span>
             <a href={guidesIndexPath(locale)} hreflang={locale} class="text-blue-700 hover:underline">
-              {locales[locale].guides.navLabel}
+              {siteLocales[locale].guides.navLabel}
             </a>
           </li>
         ))

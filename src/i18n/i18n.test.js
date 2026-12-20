@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { resolveLocale, locales, localeNames, localeOptions, DEFAULT_LOCALE } from "./index"
 import { es } from "./es"
+import { siteLocales, siteSections } from "./site"
 
 describe("resolveLocale", () => {
   it("prefers a valid stored preference over the browser language", () => {
@@ -52,4 +53,40 @@ describe("locale parity", () => {
       expect(shapeOf(catalog).sort()).toEqual(reference)
     })
   }
+})
+
+describe("build-time-only sections (src/i18n/site)", () => {
+  const BUILD_ONLY = ["guides", "seo"]
+  const reference = shapeOf(siteSections.es).sort()
+
+  it("covers exactly the client locales", () => {
+    expect(Object.keys(siteSections).sort()).toEqual(Object.keys(locales).sort())
+    expect(Object.keys(siteLocales).sort()).toEqual(Object.keys(locales).sort())
+  })
+
+  for (const [code, sections] of Object.entries(siteSections)) {
+    it(`"${code}" mirrors the Spanish structure (same keys and value kinds)`, () => {
+      expect(shapeOf(sections).sort()).toEqual(reference)
+    })
+  }
+
+  it("holds only the build-time sections", () => {
+    for (const sections of Object.values(siteSections)) {
+      expect(Object.keys(sections).sort()).toEqual(BUILD_ONLY)
+    }
+  })
+
+  it("keeps them out of the client catalogs bundled with the islands", () => {
+    for (const catalog of Object.values(locales)) {
+      for (const key of BUILD_ONLY) expect(catalog).not.toHaveProperty(key)
+    }
+  })
+
+  it("merges each locale's client catalog with its build-time sections", () => {
+    for (const [code, merged] of Object.entries(siteLocales)) {
+      const catalog = locales[/** @type {keyof typeof locales} */ (code)]
+      const sections = siteSections[/** @type {keyof typeof siteSections} */ (code)]
+      expect(shapeOf(merged).sort()).toEqual([...shapeOf(catalog), ...shapeOf(sections)].sort())
+    }
+  })
 })

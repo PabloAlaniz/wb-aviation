@@ -46,7 +46,7 @@ export function webSiteJsonLd({ name, description, locales }) {
 }
 
 /** @typedef {import("../types").Aircraft} Aircraft */
-/** @typedef {typeof import("../i18n/es").es} Messages */
+/** @typedef {import("../i18n/site/index.js").SiteMessages} Messages */
 
 /**
  * @param {number} value

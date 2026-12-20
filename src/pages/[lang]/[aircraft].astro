@@ -8,7 +8,7 @@ import Base from "../../layouts/Base.astro"
 import LanguageNav from "../../components/LanguageNav.astro"
 import Calculator from "../../components/Calculator.astro"
 import SiteLinks from "../../components/SiteLinks.astro"
-import { locales } from "../../i18n"
+import { siteLocales } from "../../i18n/site"
 import { aircraftData, aircraftGroups } from "../../data/aircraft"
 import {
   ROUTE_LOCALES,
@@ -42,7 +42,7 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as RouteLocale
 const id = Astro.params.aircraft as string
 const aircraft = aircraftData[id]
-const m = locales[lang]
+const m = siteLocales[lang]
 const s = m.seo.aircraft
 const name = aircraft.name
 const path = aircraftPath(lang, id)

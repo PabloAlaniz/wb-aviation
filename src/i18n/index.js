@@ -7,7 +7,10 @@ import { de } from "./de"
 
 /**
  * Available locales. To add one: create the messages file (e.g. fr.js),
- * import it here and add it to `locales` and `localeNames`.
+ * import it here and add it to `locales` and `localeNames`; then add its
+ * build-time-only page messages in site/<locale>.js (see site/index.js).
+ * These catalogs are bundled with the client islands: text only rendered
+ * at build time belongs in site/, not here.
  */
 export const locales = { es, en, pt, it, fr, de }
 

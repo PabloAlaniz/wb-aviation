@@ -12,7 +12,7 @@
 import Base from "../layouts/Base.astro"
 import LanguageNav from "../components/LanguageNav.astro"
 import Calculator from "../components/Calculator.astro"
-import { locales } from "../i18n"
+import { siteLocales } from "../i18n/site"
 import {
   DEFAULT_ROUTE_LOCALE,
   ROUTE_LOCALES,
@@ -21,7 +21,7 @@ import {
   rootRedirectTarget,
 } from "../utils/routes"
 
-const s = locales[DEFAULT_ROUTE_LOCALE].seo
+const s = siteLocales[DEFAULT_ROUTE_LOCALE].seo
 const redirectScript = `(function () {
   try {
     var stored = null
