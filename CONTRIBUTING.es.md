@@ -68,7 +68,7 @@ componentes**, solo datos. Seguí la guía completa en
 
 ## Agregar una guía
 
-Las guías viven en `src/content/guides/{es,en,pt}/*.md` (colección `guides`,
+Las guías viven en `src/content/guides/{es,en,pt,it,fr,de}/*.md` (colección `guides`,
 `src/content.config.ts`); los slugs localizados están en
 `src/content/guides/registry.js` (también alimenta los hreflang del sitemap).
 

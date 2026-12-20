@@ -36,7 +36,7 @@ The app is **data-driven**: adding an aircraft usually means **adding data, not 
 4. Build `cgEnvelope.points` as a closed polygon (the last point repeats the first).
 5. Be honest about `metadata.dataReliability` (`verified-complete` / `verified-partial` / `estimated`) and list anything unverified in `dataValidation.pendingVerification`. Users see it.
 6. Add a test that runs a POH example loading through `calculateWeightBalance` (see `src/utils/calculations.test.js`).
-7. Add the station labels to `src/i18n/{es,en,pt}.js` if the aircraft has new stations.
+7. Add the station labels to `src/i18n/{es,en,pt,it,fr,de}.js` if the aircraft has new stations.
 8. Check it in the UI (`npm run dev`): form, alerts and envelope.
 
 > ⚠️ **Safety first.** Weight & balance data is safety-critical. If you can't verify a value against official documentation, mark it `estimated` and say so in `pendingVerification`. Never present estimated data as verified.
@@ -45,7 +45,7 @@ Not sure where to start? Look for issues labeled [`aircraft-request`](https://gi
 
 ## Add a guide
 
-Guides live in `src/content/guides/{es,en,pt}/*.md` (collection `guides`, `src/content.config.ts`). Localized slugs are in `src/content/guides/registry.js`, which also feeds the sitemap hreflang alternates.
+Guides live in `src/content/guides/{es,en,pt,it,fr,de}/*.md` (collection `guides`, `src/content.config.ts`). Localized slugs are in `src/content/guides/registry.js`, which also feeds the sitemap hreflang alternates.
 
 1. Write one `.md` per language with the same `translationKey`.
 2. Add the entry to the registry.
