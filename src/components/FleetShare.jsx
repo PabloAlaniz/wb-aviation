@@ -29,8 +29,9 @@ export function FleetShare({ records }) {
     trackEvent("share_link", { kind: "fleet" })
 
     if (typeof navigator.share === "function") {
+      const title = schoolName.trim() || m.fleet.shareButton
       try {
-        await navigator.share({ title: schoolName.trim() || m.fleet.shareButton, url })
+        await navigator.share({ title, url })
         setStatus({ kind: "shared" })
         return
       } catch (error) {
