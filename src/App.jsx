@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/Card"
 import { SimpleSelect } from "./components/Select"
 import { Label } from "./components/Input"
@@ -103,13 +103,15 @@ export default function App({ initialAircraft, locale } = {}) {
   const [hasShareParam] = useState(
     () => typeof window !== "undefined" && readShareParam(window.location.search) !== null
   )
-  useEffect(() => {
+  const preselectPageAircraft = useEffectEvent(() => {
     if (hasShareParam || !initialAircraft || !(initialAircraft in aircraftData)) return
     if (initialAircraft === selectedAircraft) return
     setSelectedAircraft(initialAircraft)
     setWeights(emptyWeightsFor(aircraftData[initialAircraft]))
-    // one-shot on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })
+  // one-shot on mount
+  useEffect(() => {
+    preselectPageAircraft()
   }, [])
 
   const shared = useSharedCalculation({

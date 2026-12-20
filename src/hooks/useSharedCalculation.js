@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { aircraftData, emptyWeightsFor } from "../data/aircraft"
 import { createCustomAircraft } from "../utils/customAircraft"
 import { trackEvent } from "../analytics"
@@ -49,20 +49,11 @@ function sameWeighingData(a, b) {
 export function useSharedCalculation(actions) {
   const [status, setStatus] = useState(/** @type {SharedCalculationStatus | null} */ (null))
   const handled = useRef(false)
-  // latest callbacks without re-running the one-shot effect
-  const actionsRef = useRef(actions)
-  // Declared before the one-shot effect, so it runs first on mount.
-  useEffect(() => {
-    actionsRef.current = actions
-  })
 
   // The share param can only be read after hydration (the page is prerendered),
-  // so the resulting status is set from this one-shot mount effect.
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
-    if (handled.current || typeof window === "undefined") return
-    handled.current = true
-
+  // so it is applied from a mount effect. An effect event reads the latest
+  // actions without making the one-shot effect depend on them.
+  const applySharedLink = useEffectEvent(() => {
     const param = readShareParam(window.location.search)
     if (param === null) return
 
@@ -74,7 +65,7 @@ export function useSharedCalculation(actions) {
       setFuelBurn,
       setTaxiFuel,
       setUnits,
-    } = actionsRef.current
+    } = actions
     const shared = decodeSharedCalculation(param)
     const clearParam = () => {
       try {
@@ -117,8 +108,14 @@ export function useSharedCalculation(actions) {
     trackEvent("shared_link_opened", { status: "loaded" })
     setStatus("loaded")
     clearParam()
+  })
+
+  useEffect(() => {
+    // guard against the StrictMode double mount: apply the link only once
+    if (handled.current || typeof window === "undefined") return
+    handled.current = true
+    applySharedLink()
   }, [])
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   return { status, dismiss: () => setStatus(null) }
 }
