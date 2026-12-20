@@ -209,6 +209,9 @@ export const fr = {
       /** @type {string|number} */ weight,
       /** @type {string} */ unit = "lbs"
     ) => `+ ${label} (${weight} ${unit})`,
+    loadError:
+      "Impossible de charger le graphique de l'enveloppe. Les calculs et les alertes restent valables.",
+    retry: "Réessayer",
   },
 
   flightPhases: {

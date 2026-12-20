@@ -209,6 +209,9 @@ export const en = {
       /** @type {string|number} */ weight,
       /** @type {string} */ unit = "lbs"
     ) => `+ ${label} (${weight} ${unit})`,
+    loadError:
+      "The envelope chart could not be loaded. The calculations and alerts are still valid.",
+    retry: "Retry",
   },
 
   flightPhases: {

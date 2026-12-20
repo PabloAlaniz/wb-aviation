@@ -211,6 +211,9 @@ export const es = {
       /** @type {string|number} */ weight,
       /** @type {string} */ unit = "lbs"
     ) => `+ ${label} (${weight} ${unit})`,
+    loadError:
+      "No se pudo cargar el gráfico de la envolvente. Los cálculos y alertas siguen siendo válidos.",
+    retry: "Reintentar",
   },
 
   flightPhases: {

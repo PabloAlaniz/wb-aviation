@@ -210,6 +210,9 @@ export const it = {
       /** @type {string|number} */ weight,
       /** @type {string} */ unit = "lbs"
     ) => `+ ${label} (${weight} ${unit})`,
+    loadError:
+      "Impossibile caricare il grafico dell'inviluppo. I calcoli e gli avvisi restano validi.",
+    retry: "Riprova",
   },
 
   flightPhases: {

@@ -211,6 +211,9 @@ export const de = {
       /** @type {string|number} */ weight,
       /** @type {string} */ unit = "lbs"
     ) => `+ ${label} (${weight} ${unit})`,
+    loadError:
+      "Das Hüllkurvendiagramm konnte nicht geladen werden. Berechnungen und Warnungen bleiben gültig.",
+    retry: "Erneut versuchen",
   },
 
   flightPhases: {
