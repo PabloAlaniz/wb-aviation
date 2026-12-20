@@ -175,7 +175,7 @@ wb-aviation/
 │   │   ├── calculations.js      # Lógica de cálculo W&B
 │   │   └── calculations.test.js # Tests unitarios
 │   ├── layouts/Base.astro # <head> SEO (canonical, hreflang, OG, JSON-LD), PWA y analytics
-│   ├── pages/             # Rutas Astro: /, /{es,en,pt}/ y /{es,en,pt}/{aeronave}/
+│   ├── pages/             # Rutas Astro: /, /{idioma}/, /{idioma}/{aeronave}/, guías, glosario, metodología
 │   ├── App.jsx            # Componente principal (composición)
 │   └── components/AppIsland.jsx # Isla React (client:only) montada por las páginas
 ├── docs/                  # Documentación (datos de aeronave, métricas), demo y PDFs

@@ -1,0 +1,17 @@
+---
+/**
+ * Guides index of each locale: /{lang}/{GUIDES_DIR[lang]}/ (/es/guias/,
+ * /en/guides/, /de/ratgeber/...). Same depth as /{lang}/{aircraft}/: the
+ * paths of both routes never overlap (no aircraft id is a guides folder).
+ */
+import GuidesIndex from "../../../components/guides/GuidesIndex.astro"
+import { GUIDES_DIR, ROUTE_LOCALES } from "../../../utils/routes"
+
+export function getStaticPaths() {
+  return ROUTE_LOCALES.map((lang) => ({ params: { lang, section: GUIDES_DIR[lang] }, props: { lang } }))
+}
+
+const { lang } = Astro.props
+---
+
+<GuidesIndex lang={lang} />
