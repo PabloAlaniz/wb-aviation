@@ -5,10 +5,27 @@ import reactRefresh from "eslint-plugin-react-refresh"
 import { defineConfig, globalIgnores } from "eslint/config"
 import eslintConfigPrettier from "eslint-config-prettier"
 
+// Build tooling and build-time code: runs in Node, never in the browser.
+const nodeFiles = [
+  "*.config.{js,mjs}",
+  "scripts/**",
+  "marketing/**",
+  "src/utils/ogRender.js",
+  "src/pages/**/*.js",
+]
+// Cloudflare Pages Functions: Workers runtime (fetch/Request/Response, no DOM).
+const workerFiles = ["functions/**"]
+
 export default defineConfig([
   globalIgnores(["dist", "coverage", ".claude", ".astro", ".wrangler"]),
   {
-    files: ["**/*.{js,jsx}"],
+    linterOptions: {
+      reportUnusedDisableDirectives: "error",
+      reportUnusedInlineConfigs: "error",
+    },
+  },
+  {
+    files: ["**/*.{js,jsx,mjs}"],
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat["recommended-latest"],
@@ -16,16 +33,25 @@ export default defineConfig([
       eslintConfigPrettier,
     ],
     languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
       parserOptions: {
-        ecmaVersion: "latest",
         ecmaFeatures: { jsx: true },
-        sourceType: "module",
       },
     },
     rules: {
-      "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]" }],
+      "no-unused-vars": ["error", { ignoreRestSiblings: true }],
     },
+  },
+  {
+    files: ["**/*.{js,jsx,mjs}"],
+    ignores: [...nodeFiles, ...workerFiles],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: nodeFiles,
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: workerFiles,
+    languageOptions: { globals: globals.worker },
   },
 ])
