@@ -1,6 +1,7 @@
 /** /llms.txt: Markdown map of the site for AI assistants (see utils/llmsTxt.js). */
 import { aircraftData } from "../data/aircraft"
-import { locales, localeNames } from "../i18n"
+import { localeNames } from "../i18n"
+import { siteLocales } from "../i18n/site"
 import { guidesFor } from "../components/guides/collection"
 import { pagesContent } from "../content/pages"
 import { ROUTE_LOCALES, aboutPath, glossaryPath, guidePath, localePath } from "../utils/routes"
@@ -10,7 +11,7 @@ export async function GET() {
   const { entries } = await guidesFor("en")
   const body = llmsTxt({
     locale: "en",
-    description: locales.en.seo.appDescription,
+    description: siteLocales.en.seo.appDescription,
     aircraft: aircraftData,
     guides: entries.map(({ data }) => ({
       title: data.title,

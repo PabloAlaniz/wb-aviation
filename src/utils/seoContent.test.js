@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { aircraftData } from "../data/aircraft"
-import { es } from "../i18n/es"
-import { en } from "../i18n/en"
+import { siteLocales } from "../i18n/site"
 import {
   aircraftFaq,
   AUTHOR_ID,
@@ -23,6 +22,8 @@ import {
   stationRows,
   webSiteJsonLd,
 } from "./seoContent"
+
+const { es, en } = siteLocales
 
 const cessna = aircraftData["cessna-172s"]
 

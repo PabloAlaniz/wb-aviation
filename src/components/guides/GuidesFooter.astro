@@ -1,6 +1,6 @@
 ---
 /** Static footer of the guide pages (they don't load the calculator island). */
-import { locales } from "../../i18n"
+import { siteLocales } from "../../i18n/site"
 import { pagesContent } from "../../content/pages"
 import {
   aboutPath,
@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { lang } = Astro.props
-const m = locales[lang]
+const m = siteLocales[lang]
 ---
 
 <footer class="space-y-2 border-t border-blue-200 pt-4 pb-2 text-center text-xs text-gray-600">
@@ -27,7 +27,7 @@ const m = locales[lang]
     >
     <span aria-hidden="true">·</span>
     <a href={guidesIndexPath(lang)} class="font-medium text-blue-700 hover:underline"
-      >{m.guides.footerLink}</a
+      >{m.footer.guidesLink}</a
     >
     <span aria-hidden="true">·</span>
     <a href={glossaryPath(lang)} class="font-medium text-blue-700 hover:underline"

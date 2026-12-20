@@ -9,7 +9,7 @@ import Base from "../../layouts/Base.astro"
 import LanguageNav from "../LanguageNav.astro"
 import GuidesFooter from "../guides/GuidesFooter.astro"
 import { AIRCRAFT_REQUEST_URL, REPO_URL } from "../Footer.jsx"
-import { locales } from "../../i18n"
+import { siteLocales } from "../../i18n/site"
 import { aircraftData } from "../../data/aircraft"
 import { ABOUT_SECTIONS, PAGES_UPDATED, pagesContent } from "../../content/pages"
 import {
@@ -27,7 +27,7 @@ interface Props {
 }
 
 const { lang } = Astro.props
-const m = locales[lang]
+const m = siteLocales[lang]
 const c = pagesContent[lang].about
 const path = aboutPath(lang)
 const url = absoluteUrl(path)

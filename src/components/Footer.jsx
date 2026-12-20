@@ -44,7 +44,7 @@ export function Footer() {
       </p>
       <p>
         <a href={guidesIndexPath(activeLocale)} className="text-blue-700 hover:underline">
-          {m.guides.footerLink}
+          {m.footer.guidesLink}
         </a>
       </p>
       <p className="mx-auto max-w-2xl">{m.footer.disclaimer}</p>

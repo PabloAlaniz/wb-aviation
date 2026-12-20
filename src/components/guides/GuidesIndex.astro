@@ -4,7 +4,7 @@ import Base from "../../layouts/Base.astro"
 import LanguageNav from "../LanguageNav.astro"
 import GuidesFooter from "./GuidesFooter.astro"
 import { guidesFor } from "./collection"
-import { locales } from "../../i18n"
+import { siteLocales } from "../../i18n/site"
 import {
   absoluteUrl,
   alternateLinks,
@@ -20,7 +20,7 @@ interface Props {
 }
 
 const { lang } = Astro.props
-const m = locales[lang]
+const m = siteLocales[lang]
 const g = m.guides
 const path = guidesIndexPath(lang)
 const { entries } = await guidesFor(lang)
