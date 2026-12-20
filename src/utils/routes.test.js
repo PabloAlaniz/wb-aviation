@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest"
 import {
   ROUTE_LOCALES,
   DEFAULT_ROUTE_LOCALE,
+  ABOUT_SLUG,
+  GLOSSARY_SLUG,
   GUIDES_DIR,
   SITE_URL,
   guidePath,
@@ -19,6 +21,7 @@ import {
   rootRedirectTarget,
 } from "./routes"
 import { locales } from "../i18n"
+import { aircraftData } from "../data/aircraft"
 
 describe("route locales", () => {
   it("match the i18n catalogs, default first", () => {
@@ -127,5 +130,22 @@ describe("glossary and methodology paths", () => {
     expect(groups[1].it).toBe("/it/metodologia/")
     const paths = groups.flatMap((group) => Object.values(group))
     expect(new Set(paths).size).toBe(paths.length)
+  })
+})
+
+describe("/{lang}/{segment}/ routes", () => {
+  // src/pages/[lang]/[aircraft].astro, [lang]/[page].astro (glossary,
+  // methodology), [lang]/[section]/index.astro (guides) and
+  // [lang]/manifest.webmanifest.js share the same URL pattern: their
+  // getStaticPaths must never produce the same path.
+  it.each(ROUTE_LOCALES)("never overlap in %s", (locale) => {
+    const segments = [
+      ...Object.keys(aircraftData),
+      GLOSSARY_SLUG[locale],
+      ABOUT_SLUG[locale],
+      GUIDES_DIR[locale],
+      "manifest.webmanifest",
+    ]
+    expect(new Set(segments).size).toBe(segments.length)
   })
 })

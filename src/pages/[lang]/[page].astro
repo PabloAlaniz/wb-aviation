@@ -1,0 +1,23 @@
+---
+/**
+ * The localized one-off pages of each locale, whose slug is translated:
+ * glossary (/es/glosario/, /en/glossary/...) and methodology
+ * (/es/metodologia/, /en/methodology/...). Same depth as /{lang}/{aircraft}/
+ * and /{lang}/{GUIDES_DIR}/: the paths of those routes never overlap
+ * (routes.test.js checks it).
+ */
+import AboutPage from "../../components/pages/AboutPage.astro"
+import GlossaryPage from "../../components/pages/GlossaryPage.astro"
+import { ABOUT_SLUG, GLOSSARY_SLUG, ROUTE_LOCALES } from "../../utils/routes"
+
+export function getStaticPaths() {
+  return ROUTE_LOCALES.flatMap((lang) => [
+    { params: { lang, page: GLOSSARY_SLUG[lang] }, props: { lang, kind: "glossary" as const } },
+    { params: { lang, page: ABOUT_SLUG[lang] }, props: { lang, kind: "about" as const } },
+  ])
+}
+
+const { lang, kind } = Astro.props
+---
+
+{kind === "glossary" ? <GlossaryPage lang={lang} /> : <AboutPage lang={lang} />}
