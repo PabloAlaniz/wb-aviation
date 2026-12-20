@@ -12,17 +12,15 @@
  */
 import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { createRequire } from "node:module"
-import { dirname, join } from "node:path"
+import { join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import QRCode from "qrcode"
 import { aircraftData } from "../src/data/aircraft.js"
 import { envelopePath } from "../src/utils/ogImage.js"
 import { flyer, schools } from "./copy.mjs"
 
-const here = dirname(fileURLToPath(import.meta.url))
+const here = import.meta.dirname
 const root = join(here, "..")
-const require = createRequire(import.meta.url)
 
 const CHROME_PATH =
   process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -61,7 +59,9 @@ function render(template, values) {
 /** Inter (SIL OFL 1.1, @fontsource/inter) embedded as data URIs. */
 function fontFaces() {
   const faces = [400, 600, 700, 800].map((weight) => {
-    const file = require.resolve(`@fontsource/inter/files/inter-latin-${weight}-normal.woff2`)
+    const file = fileURLToPath(
+      import.meta.resolve(`@fontsource/inter/files/inter-latin-${weight}-normal.woff2`)
+    )
     const data = readFileSync(file).toString("base64")
     return `@font-face{font-family:"Inter";font-style:normal;font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${data}) format("woff2");}`
   })

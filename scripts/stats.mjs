@@ -19,7 +19,6 @@
  * instead of host). Node 22+, no dependencies.
  */
 import process from "node:process"
-import { pathToFileURL } from "node:url"
 
 export const NA = "n/d"
 const TIMEOUT_MS = 20_000
@@ -350,6 +349,6 @@ export async function main(env = process.env, now = new Date()) {
   return formatReport({ window: window.label, ...gh, web, events, refs, meta: { repo, host } })
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (import.meta.main) {
   process.stdout.write(`${await main()}\n`)
 }
