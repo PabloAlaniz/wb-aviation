@@ -29,8 +29,8 @@ Lo que viene, sin fechas. Las sugerencias son bienvenidas en
 - Recorrido del CG en el gráfico de la envolvente: carga estación por estación, curva real
   de consumo hasta sin combustible, líneas de MLW/MZFW y chequeo de que el CG no salga de
   la envolvente en vuelo.
-- Headers de seguridad (CSP, HSTS y demás) en todas las respuestas, y actualizaciones de
-  dependencias agrupadas con Dependabot.
+- Headers de seguridad (CSP, HSTS y demás) en todas las respuestas, con scripts solo por
+  hash (sin `'unsafe-inline'`), y actualizaciones de dependencias agrupadas con Renovate.
 - 12 aeronaves: King Air E90, King Air B200 (ejecutivo y sanitario), Beech 1900D,
   Cessna 172S y 152, Piper PA-28-161 y PA-38, Tecnam P2008 JC y P2002 JF,
   Diamond DA20-C1 y DA40.
@@ -50,6 +50,5 @@ Ideas que surgen de comparar con lo que ya es habitual en este tipo de calculado
 - Aeronave propia desde cero (estaciones y envolvente cargadas por el usuario), para
   modelos que no están en el catálogo.
 - Secuencia de consumo por tanque (hoy el consumo es proporcional entre tanques).
-- Content Security Policy sin `'unsafe-inline'` (hashes de los scripts que inyecta Astro).
 - Historial de hojas de carga generadas en el dispositivo.
 - Márgenes y sugerencias también en la hoja de carga impresa.

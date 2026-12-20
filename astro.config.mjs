@@ -146,9 +146,9 @@ export default defineConfig({
           },
         ],
       },
-      // Pages are built as /es/x/index.html and served as /es/x/: precache them
-      // under the trailing-slash URL, otherwise every navigation misses the
-      // precache and falls back to "/" (which redirects to the stored locale).
+      // Pages are built as /es/x/index.html and served as /es/x/. Workbox's
+      // directoryIndex already matches the trailing-slash URL to the precached
+      // index.html; this also adds each page's no-slash URL (/es -> /es/).
       experimental: { directoryAndTrailingSlashHandler: true },
     }),
   ],

@@ -129,9 +129,23 @@ if (pinLocale) Astro.csp?.insertScriptHash(inlineScriptHash(pinLocaleScript))
     <script>
       import { registerSW } from "virtual:pwa-register"
       import { initAnalytics } from "../analytics"
+      import { ROUTE_LOCALES } from "../utils/routes.js"
 
       // registerType "autoUpdate": activate new service workers right away.
-      registerSW({ immediate: true })
+      registerSW({
+        immediate: true,
+        // The first page opened loads before the service worker exists, so the
+        // runtime "pages" cache (astro.config.mjs) never saw it: add it once
+        // the worker is ready, so that page also opens offline.
+        onOfflineReady() {
+          const [, lang, page] = location.pathname.split("/")
+          if (!ROUTE_LOCALES.includes(/** @type {any} */ (lang)) || !page) return
+          caches
+            .open("pages")
+            .then((cache) => cache.add(location.pathname))
+            .catch(() => {})
+        },
+      })
 
       // Opt-in, cookieless analytics. No-ops unless a Plausible domain is set
       // at build time (PUBLIC_PLAUSIBLE_DOMAIN, or legacy VITE_PLAUSIBLE_DOMAIN).
