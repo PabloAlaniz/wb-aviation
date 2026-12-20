@@ -20,6 +20,7 @@
  * registration) are dropped by reusing the custom aircraft validation.
  */
 import { aircraftData } from "../data/aircraft"
+import { fromBase64Url, toBase64Url } from "./base64url"
 import { sanitizeCustomAircraftRecords } from "./customAircraft"
 
 export const FLEET_PARAM = "fleet"
@@ -30,7 +31,6 @@ export const MAX_RECORD_NAME_LENGTH = 40
 /** Upper bound for the encoded param; a full legit fleet is well below it. */
 export const MAX_FLEET_PARAM_LENGTH = 6000
 
-const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g
 
@@ -50,29 +50,6 @@ const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g
 function cleanText(value, maxLength) {
   if (typeof value !== "string") return ""
   return value.replace(CONTROL_CHARS, "").trim().slice(0, maxLength).trim()
-}
-
-/**
- * @param {string} text
- * @returns {string} base64url (no padding) of the UTF-8 bytes
- */
-function toBase64Url(text) {
-  const bytes = new TextEncoder().encode(text)
-  let binary = ""
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
-}
-
-/**
- * @param {string} encoded - base64url (padding optional)
- * @returns {string} decoded UTF-8 text
- * @throws When the input is not valid base64 or not valid UTF-8
- */
-function fromBase64Url(encoded) {
-  const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/")
-  const binary = atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4))
-  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
-  return new TextDecoder("utf-8", { fatal: true }).decode(bytes)
 }
 
 /**
@@ -110,12 +87,14 @@ export function encodeFleet(records, name = "", catalog = aircraftData) {
  */
 export function decodeFleet(param, catalog = aircraftData) {
   if (typeof param !== "string" || param.length === 0) return null
-  if (param.length > MAX_FLEET_PARAM_LENGTH || !BASE64URL_PATTERN.test(param)) return null
+  if (param.length > MAX_FLEET_PARAM_LENGTH) return null
+  const json = fromBase64Url(param)
+  if (json === null) return null
 
   /** @type {unknown} */
   let payload
   try {
-    payload = JSON.parse(fromBase64Url(param))
+    payload = JSON.parse(json)
   } catch {
     return null
   }
