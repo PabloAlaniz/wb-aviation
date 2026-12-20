@@ -52,7 +52,7 @@ function round1(n) {
 export function normalizeEnvelope(points, box) {
   if (!Array.isArray(points) || points.length === 0) return []
   const first = points[0]
-  const last = points[points.length - 1]
+  const last = points.at(-1)
   const open =
     points.length > 1 && first.arm === last.arm && first.weight === last.weight
       ? points.slice(0, -1)
