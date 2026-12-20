@@ -38,6 +38,8 @@ const lastmod = sitemapLastmod({
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   output: "static",
+  // Guides have no code blocks; Shiki's inline styles would also clash with the CSP.
+  markdown: { syntaxHighlight: false },
   site: SITE_URL,
   // Every localized page lives in a folder: /es/cessna-172s/ -> es/cessna-172s/index.html
   build: { format: "directory" },
