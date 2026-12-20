@@ -12,6 +12,7 @@ import {
   useYAxisScale,
 } from "recharts"
 import { messages as m } from "../i18n"
+import { EnvelopeChartHeader } from "./EnvelopeChartHeader"
 import { niceScale } from "../utils/chartScale"
 import { resolveStationLabel } from "../utils/stationLabel"
 import { armSuffix, armToDisplay, trimNumber, unitSymbols, weightToDisplay } from "../utils/units"
@@ -145,12 +146,7 @@ export function CGEnvelopeChart({
   return (
     <div className="w-full bg-white border-2 border-black">
       {/* Título superior como el documento original */}
-      <div className="text-center py-2 border-b border-gray-300">
-        <h3 className="text-sm font-bold text-black">{m.chart.title(aircraft.tcds)}</h3>
-        <p className="text-xs text-black mt-1">
-          {metric ? m.units.axisNoteMetric : m.chart.axisNote}
-        </p>
-      </div>
+      <EnvelopeChartHeader aircraft={aircraft} units={units} />
 
       {/* Gráfico principal */}
       <div className={size ? "flex justify-center bg-white" : "h-80 bg-white"}>

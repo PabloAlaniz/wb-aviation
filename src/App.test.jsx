@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest"
-import { render, screen, fireEvent, within } from "@testing-library/react"
+import { render, screen, fireEvent, within, waitFor } from "@testing-library/react"
 import App from "./App"
 
 describe("App (integración)", () => {
@@ -12,6 +12,19 @@ describe("App (integración)", () => {
 
     expect(screen.getByText(/King Air Echo 90.*Peso y Centrado/)).toBeInTheDocument()
     expect(screen.getByLabelText("Piloto (lbs)")).toBeInTheDocument()
+  })
+
+  it("renders the lazily loaded envelope chart in place of its placeholder", async () => {
+    const { container } = render(<App />)
+
+    // First import of the chart chunk (Recharts) can be slow in the test runner
+    await waitFor(
+      () => {
+        expect(container.querySelector(".recharts-responsive-container")).not.toBeNull()
+        expect(screen.queryByTestId("cg-envelope-placeholder")).toBeNull()
+      },
+      { timeout: 10_000 }
+    )
   })
 
   it("links to the aircraft request form on GitHub", () => {
