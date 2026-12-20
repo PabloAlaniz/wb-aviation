@@ -10,7 +10,6 @@
  * https://checkcg.com/{key}.txt (public/{key}.txt).
  */
 import process from "node:process"
-import { pathToFileURL } from "node:url"
 
 const SITE = "https://checkcg.com"
 const KEY = "476b5ead93ad2df6bac34d23a2470d89"
@@ -63,7 +62,7 @@ async function main() {
   console.log(`IndexNow accepted the submission (HTTP ${response.status})`)
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   main().catch((error) => {
     console.error(error.message)
     process.exit(1)
