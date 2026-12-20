@@ -18,7 +18,7 @@ import {
   localeSwitchPath,
   rootRedirectTarget,
 } from "./routes"
-import { locales } from "../i18n"
+import { locales } from "../i18n/catalogs"
 
 describe("route locales", () => {
   it("match the i18n catalogs, default first", () => {

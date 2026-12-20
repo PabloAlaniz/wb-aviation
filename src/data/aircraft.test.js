@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import { aircraftData, aircraftOptions, emptyWeightsFor } from "./aircraft"
 import { calculateWeightBalance, isPointInEnvelope } from "../utils/calculations"
 import { resolveStationLabel } from "../utils/stationLabel"
-import { locales } from "../i18n"
+import { locales } from "../i18n/catalogs"
 
 // Invariantes estructurales que toda aeronave de la base debe cumplir.
 // Si se agrega una aeronave nueva, estos tests la validan automáticamente.

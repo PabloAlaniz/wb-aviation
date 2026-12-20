@@ -1,20 +1,12 @@
-import { es } from "./es"
-import { en } from "./en"
-import { pt } from "./pt"
-import { it } from "./it"
-import { fr } from "./fr"
-import { de } from "./de"
-
 /**
- * Available locales. To add one: create the messages file (e.g. fr.js),
- * import it here and add it to `locales` and `localeNames`; then add its
- * build-time-only page messages in site/<locale>.js (see site/index.js).
- * These catalogs are bundled with the client islands: text only rendered
- * at build time belongs in site/, not here.
+ * Available locales. To add one: create the messages file (e.g. fr.js), add
+ * it to `localeNames`, `loaders` (below) and `locales` in catalogs.js; then
+ * add its build-time-only page messages in site/<locale>.js (see
+ * site/index.js). Each catalog is a separate client chunk and a page loads
+ * only the active one: text only rendered at build time belongs in site/.
+ *
+ * Human-readable names for the language selector.
  */
-export const locales = { es, en, pt, it, fr, de }
-
-/** Human-readable names for the language selector. */
 export const localeNames = {
   es: "Español",
   en: "English",
@@ -24,7 +16,7 @@ export const localeNames = {
   de: "Deutsch",
 }
 
-/** @typedef {keyof typeof locales} Locale */
+/** @typedef {keyof typeof localeNames} Locale */
 
 export const DEFAULT_LOCALE = /** @type {Locale} */ ("es")
 const STORAGE_KEY = "wb-locale"
@@ -37,10 +29,10 @@ const STORAGE_KEY = "wb-locale"
  * @returns {Locale}
  */
 export function resolveLocale(stored, navigatorLang) {
-  if (stored && stored in locales) return /** @type {Locale} */ (stored)
+  if (stored && stored in localeNames) return /** @type {Locale} */ (stored)
 
   const prefix = (navigatorLang || "").slice(0, 2).toLowerCase()
-  if (prefix && prefix in locales) return /** @type {Locale} */ (prefix)
+  if (prefix && prefix in localeNames) return /** @type {Locale} */ (prefix)
 
   return DEFAULT_LOCALE
 }
@@ -88,10 +80,30 @@ if (typeof document !== "undefined") {
 }
 
 /** Options for a language selector ({ value, label }). */
-export const localeOptions = Object.keys(locales).map((value) => ({
+export const localeOptions = Object.keys(localeNames).map((value) => ({
   value,
   label: localeNames[/** @type {Locale} */ (value)],
 }))
 
-/** Active UI messages, resolved once at load time. */
-export const messages = locales[activeLocale]
+/**
+ * One dynamic import per catalog, so each becomes its own chunk.
+ * @type {Record<Locale, () => Promise<{ [key: string]: Messages }>>}
+ */
+const loaders = {
+  es: () => import("./es.js"),
+  en: () => import("./en.js"),
+  pt: () => import("./pt.js"),
+  it: () => import("./it.js"),
+  fr: () => import("./fr.js"),
+  de: () => import("./de.js"),
+}
+
+/** @typedef {typeof import("./es.js").es} Messages */
+
+/**
+ * Active UI messages, resolved once at load time. Top-level await: only the
+ * active catalog is downloaded, and every module importing this one runs
+ * after it is ready, so `messages` reads synchronously everywhere.
+ * @type {Messages}
+ */
+export const messages = (await loaders[activeLocale]())[activeLocale]

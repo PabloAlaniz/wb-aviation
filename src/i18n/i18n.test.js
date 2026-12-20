@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest"
-import { resolveLocale, locales, localeNames, localeOptions, DEFAULT_LOCALE } from "./index"
+import {
+  resolveLocale,
+  localeNames,
+  localeOptions,
+  DEFAULT_LOCALE,
+  activeLocale,
+  messages,
+} from "./index"
+import { locales } from "./catalogs"
 import { es } from "./es"
 import { siteLocales, siteSections } from "./site"
 
@@ -28,6 +36,10 @@ describe("locale catalog", () => {
   it("exposes one named option per locale", () => {
     expect(localeOptions.map((o) => o.value).sort()).toEqual(Object.keys(locales).sort())
     expect(localeOptions.every((o) => typeof o.label === "string" && o.label.length > 0)).toBe(true)
+  })
+
+  it("loads the active locale's catalog as `messages`", () => {
+    expect(messages).toBe(locales[activeLocale])
   })
 
   it("has a display name for every locale", () => {
