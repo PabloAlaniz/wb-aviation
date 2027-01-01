@@ -27,7 +27,7 @@ npm run build         # build de producción (dist/)
 npm run preview       # previsualizar el build
 npm test              # tests una vez
 npm run test:watch    # tests en modo watch
-npm run test:coverage # reporte de cobertura
+npm run test:coverage # tests con cobertura y umbrales (lo que corre CI)
 npm run lint          # ESLint
 npm run format        # formatear con Prettier
 npm run format:check  # verificar formato (lo que corre CI)
@@ -35,15 +35,16 @@ npm run format:check  # verificar formato (lo que corre CI)
 
 ## Antes de abrir un PR
 
-La CI ejecuta, en este orden: `format:check`, `lint`, `test` y `build`.
+La CI ejecuta, en este orden: `format:check`, `lint`, `typecheck`, `test:coverage` y `build`.
 Para no fallar en CI, corré localmente:
 
 ```bash
-npm run format && npm run lint && npm test && npm run build
+npm run format && npm run lint && npm run typecheck && npm run test:coverage && npm run build
 ```
 
-- Mantené o subí la cobertura de tests (la lógica de `src/utils/calculations.js`
-  es crítica para la seguridad y debe tener tests).
+- Mantené o subí la cobertura de tests. `test:coverage` falla por debajo de los umbrales de
+  `vitest.config.js`; el más alto es el de `src/utils/calculations.js`, que es crítico para
+  la seguridad y debe tener tests.
 - Commits descriptivos (estilo `tipo: resumen`, p. ej. `feat:`, `fix:`, `docs:`).
 
 ## Agregar una aeronave

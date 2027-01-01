@@ -349,12 +349,7 @@ export default function App({ initialAircraft, locale } = {}) {
               <CardDescription>{m.app.resultsCardDescription}</CardDescription>
             </CardHeader>
             <CardContent>
-              {!aircraft ? (
-                <div className="text-center py-8 text-gray-500">
-                  <Plane className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>{m.app.noAircraftSelected}</p>
-                </div>
-              ) : results ? (
+              {results && (
                 <div className="space-y-4">
                   <AircraftInfo aircraft={aircraft} units={units} />
 
@@ -433,7 +428,7 @@ export default function App({ initialAircraft, locale } = {}) {
 
                   <DataSources aircraft={aircraft} />
                 </div>
-              ) : null}
+              )}
             </CardContent>
           </Card>
         </div>

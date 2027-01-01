@@ -127,7 +127,7 @@ Previsualiza el build de producción localmente
 ```bash
 npm test              # Ejecuta los tests una vez
 npm run test:watch    # Modo watch
-npm run test:coverage # Reporte de cobertura
+npm run test:coverage # Tests con cobertura y umbrales (usado en CI)
 ```
 
 ### Linting y Formato

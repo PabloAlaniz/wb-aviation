@@ -20,7 +20,6 @@ export const de = {
     clearWeights: "Massen löschen",
     resultsCardTitle: "Ergebnis der Berechnung",
     resultsCardDescription: "Gesamtmasse und Schwerpunktlage",
-    noAircraftSelected: "Luftfahrzeug auswählen, um die Ergebnisse zu sehen",
     envelopeSectionTitle: "Schwerpunkt-Envelope",
     envelopeCaption:
       "Der schwarze Punkt zeigt die aktuelle Masse und Schwerpunktlage. Die gestrichelten Linien markieren die genauen Koordinaten. Das Luftfahrzeug darf nur betrieben werden, wenn der Punkt innerhalb der schattierten Fläche liegt.",

@@ -157,12 +157,6 @@ export interface SafetyIssue {
   severity?: "low" | "medium" | "high"
 }
 
-export interface SafetyValidation {
-  isValid: boolean
-  warnings: SafetyIssue[]
-  errors: SafetyIssue[]
-}
-
 export interface SafetyRecommendation {
   type: string
   message: string

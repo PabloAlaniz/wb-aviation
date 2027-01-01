@@ -19,7 +19,6 @@ export const fr = {
     clearWeights: "Effacer les masses",
     resultsCardTitle: "Résultats du calcul",
     resultsCardDescription: "Masse totale et centre de gravité",
-    noAircraftSelected: "Sélectionnez un aéronef pour voir les résultats",
     envelopeSectionTitle: "Enveloppe de centrage",
     envelopeCaption:
       "Le point noir indique la condition actuelle de masse et de centrage. Les lignes pointillées indiquent les coordonnées exactes. L'aéronef ne peut être exploité en sécurité que si le point se trouve dans la zone ombrée.",
