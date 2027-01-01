@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Input, Label } from "./Input"
 import { messages as m } from "../i18n"
 import { useLocalStorage } from "../hooks/useLocalStorage"
-import { resolveStationLabel } from "../utils/stationLabel"
+import { resolveCombinedLabel, resolveStationLabel } from "../utils/stationLabel"
 import { StandardWeightsEditor } from "./StandardWeightsEditor"
 import {
   DEFAULT_STANDARD_WEIGHTS,
@@ -196,6 +196,16 @@ export function StationForm({ aircraft, weights, onWeightChange, units = "imperi
         <div key={index} className="grid grid-cols-2 gap-4">
           {row.map(renderField)}
         </div>
+      ))}
+      {(aircraft.combinedLimits ?? []).map((limit) => (
+        <p key={limit.keys.join("+")} className="text-xs text-gray-500" data-testid="combined-max">
+          {m.units.combinedMax(
+            resolveCombinedLabel(aircraft, limit, m),
+            // rounded down, like the station maximums in the labels
+            Math.floor(weightToDisplay(limit.max, units) + 1e-6),
+            symbols.weight
+          )}
+        </p>
       ))}
       {fullWidth.map(renderField)}
       {stations.some((station) => seatKind(station)) && (

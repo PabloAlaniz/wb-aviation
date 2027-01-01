@@ -83,6 +83,8 @@ export const es = {
       station: "Estación",
       arm: "Brazo (in)",
       maxLoad: "Máximo (lbs)",
+      combinedMax: (/** @type {string} */ stations, /** @type {string} */ max) =>
+        `Máximo combinado de ${stations}: ${max} lbs`,
       envelopeTitle: "Puntos de la envolvente de CG",
       envelopeCaption:
         "Vértices del polígono de la envolvente (brazo en pulgadas detrás del datum, peso en libras).",

@@ -54,6 +54,10 @@ Si `dataReliability` no es `verified-complete`, la UI muestra automáticamente u
     { key: "fuel", labelKey: "stations.fuel", max: 318, placeholder: "1500", fullWidth: true, isFuel: true },
   ],
 
+  // Opcional: máximo total (lbs) entre varias estaciones, además del max de
+  // cada una. Citar la fuente. Se valida en el veredicto y se muestra en el formulario.
+  combinedLimits: [{ keys: ["baggage1", "baggage2"], max: 120 }],
+
   // Envolvente de CG: polígono cerrado (el último punto repite el primero).
   // El gráfico y la validación por ray-casting usan estos puntos.
   cgEnvelope: {
@@ -73,6 +77,7 @@ Si `dataReliability` no es `verified-complete`, la UI muestra automáticamente u
   safetyFactors: {
     weightMargin: 0.95,  // alerta arriba del 95% del peso máximo
     cgMargin: 0.1,       // alerta a menos de 0.1" de los límites de CG
+    // fuel: reserva de referencia (lbs); con menos que eso al aterrizar se avisa
     recommendedReserve: { fuel: 200, weight: 200 },
   },
 
@@ -93,13 +98,15 @@ Las estaciones de combustible se identifican con `isFuel: true` en `loadStations
 
 `buildLandingReport()` valida la envolvente al aterrizar (error), la envolvente sin combustible (advertencia) y, **solo si están declarados**, `maxLandingWeight` y `maxZeroFuelWeight`. No cargar estos valores sin una fuente oficial: si faltan, el chequeo se omite.
 
+También avisa (advertencia, no bloquea el veredicto) cuando el combustible previsto al aterrizar queda por debajo de `safetyFactors.recommendedReserve.fuel`. Es un valor orientativo por aeronave, no la reserva reglamentaria: la reserva exigible depende del vuelo y de la normativa, y el mensaje lo aclara. Criterio del catálogo: unos 45 minutos de crucero. Si el consumo no sale del POH/AFM, se anota la fuente en un comentario junto al valor y se lista en `pendingVerification`.
+
 El combustible de puesta en marcha y rodaje lo ingresa el piloto: `applyTaxiFuel()` lo descuenta de las estaciones de combustible (peso **y** momento) para pasar de la condición de rampa a la de despegue, y `buildRampIssues()` valida `maxRampWeight` **solo si está declarado**.
 
 ## Checklist para agregar una aeronave
 
 1. Conseguir el TCDS en [el sitio de la FAA](https://drs.faa.gov/) y, si es posible, el POH/AFM.
 2. Crear la entrada en `src/data/aircraft.js` siguiendo la estructura de arriba. El selector de aeronaves (`aircraftOptions`) se actualiza solo.
-3. Verificar unidades: **lbs y pulgadas**. Si la fuente usa kg/mm, convertir y documentarlo.
+3. Verificar unidades: **lbs y pulgadas**. Si la fuente usa kg/mm, convertir y documentarlo. Los límites de peso certificados en kg (máximos, estaciones, vértices de la envolvente) se cargan con `kg()`, que guarda la conversión exacta: `maxWeight: kg(630)`.
 4. Construir `cgEnvelope.points` en sentido horario o antihorario, cerrando el polígono.
 5. Marcar `dataReliability` honestamente y completar `pendingVerification`.
 6. Agregar tests en `src/utils/` que validen un cálculo de ejemplo del POH contra el resultado de `calculateWeightBalance` (ver `calculations.test.js`).
@@ -110,6 +117,9 @@ El combustible de puesta en marcha y rodaje lo ingresa el piloto: `applyTaxiFuel
 | Clave                      | Aeronave                       | TCDS                   | Confiabilidad     |
 | -------------------------- | ------------------------------ | ---------------------- | ----------------- |
 | `king-air-echo-90`         | King Air Echo 90               | FAA 3A20               | verified-complete |
+| `king-air-b200`            | King Air B200 (ejecutivo)      | FAA A24CE              | estimated         |
+| `king-air-b200-medevac`    | King Air B200 (sanitario)      | FAA A24CE              | estimated         |
+| `beech-1900d`              | Beech 1900D                    | FAA A24CE              | estimated         |
 | `cessna-172s`              | Cessna 172S                    | FAA 3A12               | estimated         |
 | `cessna-152`               | Cessna 152                     | FAA 3A19 Rev. 50       | estimated         |
 | `piper-pa-28-161-warrior`  | Piper PA-28-161 Warrior II/III | FAA 2A13 Rev. 48       | verified-partial  |
@@ -126,11 +136,12 @@ Criterios usados en el catálogo:
 - Cada entrada modela **una** configuración (p. ej. MTOW básico, tanques estándar); las demás se listan en `pendingVerification`.
 - Si el límite de CG vale "para todos los pesos", el borde inferior de la envolvente es un piso de graficación (se indica en un comentario), no un límite.
 - Fuentes métricas (Tecnam, Diamond): 1 kg = 2.20462 lbs, 1 m = 39.3701 in; los límites de CG se redondean a 0.01" hacia adentro del rango. Los valores originales y la conversión quedan en comentarios.
+- Los límites de peso certificados en kg no se redondean a lbs enteras: se guardan con `kg()` (630 kg → 1388.91 lbs), para que una carga justo en el valor certificado quede dentro del límite. `src/data/metricLimits.test.js` lo verifica por aeronave.
 - `totalProduced` admite un texto corto (`"s/d"`) cuando no hay un dato público confiable.
 
 Aero Boero AB-115/AB-180: no se cargaron. El AB-115 tiene límites en la especificación de tipo brasileña EA-8905 (ANAC Brasil), pero no se encontró manual de vuelo ni ejemplo de peso vacío/brazo; del AB-180 solo hay una transcripción no oficial del manual con un MTOW que difiere de otras fuentes.
 
-> Nota: `isPointInEnvelope` (ray casting) considera fuera de la envolvente un punto exactamente sobre el borde superior (peso = máximo). Los tests de ejemplos del POH que cargan justo al peso máximo verifican el CG apenas por debajo de ese borde.
+> Nota: un punto sobre el borde de la envolvente (p. ej. peso = máximo) cuenta como dentro, y los pesos se comparan contra sus límites con una tolerancia de 0.000001 lbs (`WEIGHT_TOLERANCE_LBS`) que absorbe el error de coma flotante de las conversiones.
 
 ## Dónde se usa cada campo
 
@@ -141,6 +152,8 @@ Aero Boero AB-115/AB-180: no se cargaron. El AB-115 tiene límites en la especif
 | `cgEnvelope.points`                     | `isPointInEnvelope()` y `CGEnvelopeChart`                 |
 | `cgLimits`, `safetyFactors`, `metadata` | `buildSafetyReport()` (alertas)                           |
 | `loadStations[].isFuel`                 | `calculateFlightPhases()` (aterrizaje / ZFW)              |
+| `loadStations[].max`, `combinedLimits`  | `buildStationLimitIssues()` (máximos por estación)        |
+| `recommendedReserve.fuel`               | `buildLandingReport()` (aviso de reserva al aterrizar)    |
 | `maxLandingWeight`, `maxZeroFuelWeight` | `buildLandingReport()` (opcionales)                       |
 | `maxRampWeight`                         | `buildRampIssues()` (opcional)                            |
 | `metadata`, `dataValidation`            | `AircraftInfo` y `DataSources` (paneles informativos)     |

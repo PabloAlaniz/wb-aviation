@@ -80,6 +80,8 @@ export const de = {
       station: "Station",
       arm: "Hebelarm (in)",
       maxLoad: "Maximum (lbs)",
+      combinedMax: (/** @type {string} */ stations, /** @type {string} */ max) =>
+        `Kombinierter Höchstwert für ${stations}: ${max} lbs`,
       envelopeTitle: "Punkte der Schwerpunkt-Envelope",
       envelopeCaption:
         "Eckpunkte des Envelope-Polygons (Hebelarm in Zoll hinter der Bezugsebene, Masse in Pfund).",

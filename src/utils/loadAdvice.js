@@ -8,6 +8,7 @@
  * and then confirmed with the full flight-phase calculation.
  */
 import {
+  WEIGHT_TOLERANCE_LBS,
   buildRampIssues,
   calculateFlightPhases,
   envelopeCgRangeAt,
@@ -17,8 +18,6 @@ import {
 } from "./calculations"
 import { seatKind } from "./standardWeights"
 
-/** Weights this close (lbs) to a limit still count as within it. */
-const WEIGHT_TOLERANCE_LBS = 1e-6
 /** Options returned, smallest change first. */
 export const MAX_ADVICE_OPTIONS = 3
 

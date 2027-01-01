@@ -3,7 +3,7 @@ import { FuelConversionDiagram } from "./FuelConversionDiagram"
 import { messages as m } from "../i18n"
 import { resolveStationLabel } from "../utils/stationLabel"
 import { localizeLandingIssue, localizeSafetyMessage } from "../utils/safetyDisplay"
-import { buildRampIssues } from "../utils/calculations"
+import { buildRampIssues, exceedsWeightLimit } from "../utils/calculations"
 import { buildCgTravel } from "../utils/cgTravel"
 import { APP_URL, buildLoadSheetRows } from "../utils/loadSheet"
 import { armToDisplay, momentToDisplay, unitSymbols, weightToDisplay } from "../utils/units"
@@ -219,7 +219,7 @@ export function LoadSheet({
                           : ls.outOfEnvelope
                         : aircraft.maxRampWeight === undefined
                           ? "—"
-                          : phase.totalWeight <= aircraft.maxRampWeight
+                          : !exceedsWeightLimit(phase.totalWeight, aircraft.maxRampWeight)
                             ? m.results.ok
                             : m.results.overweight}
                     </td>

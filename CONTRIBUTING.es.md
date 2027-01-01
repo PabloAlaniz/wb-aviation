@@ -55,7 +55,7 @@ componentes**, solo datos. Seguí la guía completa en
 
 1. Conseguir el TCDS oficial (FAA) y, si es posible, el POH/AFM.
 2. Crear la entrada en `src/data/aircraft.js` siguiendo la estructura documentada.
-3. Usar **lbs y pulgadas**. Si la fuente usa kg/mm, convertir y documentarlo.
+3. Usar **lbs y pulgadas**. Si la fuente usa kg/mm, convertir y documentarlo. Los límites de peso certificados en kg se cargan con `kg()` (conversión exacta, p. ej. `maxWeight: kg(630)`), no en lbs redondeadas.
 4. Declarar `metadata.dataReliability` con honestidad
    (`verified-complete` / `verified-partial` / `estimated`) y listar lo no
    verificado en `dataValidation.pendingVerification` (se muestra al usuario).

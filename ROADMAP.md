@@ -22,6 +22,9 @@ Lo que viene, sin fechas. Las sugerencias son bienvenidas en
   límite lo frena) y combustible al aterrizar.
 - Máximo por estación (equipaje, combustible utilizable) validado en el veredicto, y
   márgenes de CG medidos contra la envolvente al peso actual.
+- Máximo combinado entre estaciones (p. ej. áreas de equipaje 1 + 2) validado en el
+  veredicto, y aviso cuando el combustible al aterrizar queda por debajo de la reserva de
+  referencia de la aeronave.
 - Cargas guardadas por aeronave (solo, doble comando, cabina completa) para aplicar con
   un toque.
 - Sugerencias para volver a los límites: cuánto sobra o cuánto se corrió el CG, y el

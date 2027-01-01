@@ -80,6 +80,8 @@ export const it = {
       station: "Stazione",
       arm: "Braccio (in)",
       maxLoad: "Massimo (lbs)",
+      combinedMax: (/** @type {string} */ stations, /** @type {string} */ max) =>
+        `Massimo combinato di ${stations}: ${max} lbs`,
       envelopeTitle: "Punti dell'inviluppo del CG",
       envelopeCaption:
         "Vertici del poligono dell'inviluppo (braccio in pollici dietro il datum, massa in libbre).",

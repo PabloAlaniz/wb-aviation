@@ -21,3 +21,20 @@ export function resolveStationLabel(station, catalog) {
   }
   return station.label || station.key
 }
+
+/**
+ * Label of a combined limit: its stations' labels joined by " + ", e.g.
+ * "Equipaje área 1 + Equipaje área 2".
+ * @param {import("../types").Aircraft} aircraft
+ * @param {import("../types").CombinedLimit} limit
+ * @param {Record<string, unknown>} catalog - active i18n messages
+ * @returns {string}
+ */
+export function resolveCombinedLabel(aircraft, limit, catalog) {
+  return limit.keys
+    .map((key) => {
+      const station = aircraft.loadStations.find((candidate) => candidate.key === key)
+      return station ? resolveStationLabel(station, catalog) : key
+    })
+    .join(" + ")
+}

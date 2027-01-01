@@ -74,6 +74,34 @@ describe("StationForm", () => {
     expect(screen.getByLabelText("Equipaje área 1 (kg, máx 54)")).toBeInTheDocument()
   })
 
+  it("shows the combined maximum of several stations, converted to the display unit", () => {
+    const limited = {
+      loadStations: [
+        { key: "baggage1", labelKey: "stations.baggageArea1", max: 120 },
+        { key: "baggage2", labelKey: "stations.baggageArea2", max: 40 },
+      ],
+      combinedLimits: [{ keys: ["baggage1", "baggage2"], max: 120 }],
+    }
+    const { rerender } = render(
+      <StationForm aircraft={limited} weights={{}} onWeightChange={() => {}} />
+    )
+    expect(screen.getByTestId("combined-max")).toHaveTextContent(
+      "Máximo combinado de Equipaje área 1 + Equipaje área 2: 120 lbs"
+    )
+
+    rerender(
+      <StationForm aircraft={limited} weights={{}} onWeightChange={() => {}} units="metric" />
+    )
+    expect(screen.getByTestId("combined-max")).toHaveTextContent(
+      "Máximo combinado de Equipaje área 1 + Equipaje área 2: 54 kg"
+    )
+  })
+
+  it("shows no combined maximum for aircraft without one", () => {
+    render(<Harness />)
+    expect(screen.queryByTestId("combined-max")).not.toBeInTheDocument()
+  })
+
   it("shows current weight values", () => {
     render(<StationForm aircraft={aircraft} weights={{ pilot: "180" }} onWeightChange={() => {}} />)
 

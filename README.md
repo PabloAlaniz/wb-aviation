@@ -25,7 +25,7 @@ CheckCG does the math, draws your loading on the official CG envelope and warns 
 - **Your own aircraft by registration**: use the empty weight and arm from your W&B report, not the POH example.
 - **Printable load sheet / PDF**, plus a link and QR code to share a calculation.
 - **School mode**: instructors share their whole fleet with students in one link.
-- **Safety alerts** near max weight and CG limits, with a data-reliability badge per aircraft.
+- **Safety alerts** near max weight and CG limits, for station and combined baggage maximums and for low fuel at landing, with a data-reliability badge per aircraft.
 - **Load margins**: payload still available, how much fuel you can still add and which limit caps it, and fuel at landing.
 - **Advice to get back within limits**: how far off the weight or CG is, and the smallest change to baggage or fuel that fixes it.
 - **CG travel on the envelope chart**: how the CG moves as each station is loaded, the real fuel-burn curve down to zero fuel, and a check that it never leaves the envelope in flight.
@@ -46,8 +46,8 @@ CheckCG does the math, draws your loading on the official CG envelope and warns 
 | Cessna 152                | FAA 3A19      | 1,670            | estimated        |
 | Piper PA-28-161 Warrior   | FAA 2A13      | 2,440            | partial          |
 | Piper PA-38-112 Tomahawk  | FAA A18SO     | 1,670            | partial          |
-| Tecnam P2008 JC           | EASA.A.583    | 1,388            | estimated        |
-| Tecnam P2002 JF           | EASA.A.006    | 1,278            | estimated        |
+| Tecnam P2008 JC           | EASA.A.583    | 1,389            | estimated        |
+| Tecnam P2002 JF           | EASA.A.006    | 1,279            | estimated        |
 | Diamond DA20-C1           | EASA.IM.A.223 | 1,653            | estimated        |
 | Diamond DA40 (IO-360)     | EASA.IM.A.022 | 2,535            | estimated        |
 

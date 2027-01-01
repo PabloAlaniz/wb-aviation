@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { resolveStationLabel } from "./stationLabel"
+import { resolveCombinedLabel, resolveStationLabel } from "./stationLabel"
+import { aircraftData } from "../data/aircraft"
 import { es } from "../i18n/es"
 import { en } from "../i18n/en"
 import { pt } from "../i18n/pt"
@@ -28,5 +29,21 @@ describe("resolveStationLabel", () => {
 
   it("falls back to the station key as a last resort", () => {
     expect(resolveStationLabel({ key: "cargo" }, es)).toBe("cargo")
+  })
+})
+
+describe("resolveCombinedLabel", () => {
+  const c152 = aircraftData["cessna-152"]
+  const limit = { keys: ["baggage1", "baggage2"], max: 120 }
+
+  it("joins the labels of the stations in each locale", () => {
+    expect(resolveCombinedLabel(c152, limit, es)).toBe("Equipaje área 1 + Equipaje área 2")
+    expect(resolveCombinedLabel(c152, limit, en)).toBe("Baggage area 1 + Baggage area 2")
+  })
+
+  it("falls back to the key of a station the aircraft does not have", () => {
+    expect(resolveCombinedLabel(c152, { keys: ["baggage1", "pod"], max: 50 }, es)).toBe(
+      "Equipaje área 1 + pod"
+    )
   })
 })

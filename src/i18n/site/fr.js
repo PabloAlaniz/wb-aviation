@@ -80,6 +80,8 @@ export const fr = {
       station: "Poste",
       arm: "Bras de levier (in)",
       maxLoad: "Maximum (lbs)",
+      combinedMax: (/** @type {string} */ stations, /** @type {string} */ max) =>
+        `Maximum combiné pour ${stations} : ${max} lbs`,
       envelopeTitle: "Points de l'enveloppe de centrage",
       envelopeCaption:
         "Sommets du polygone de l'enveloppe (bras de levier en pouces en arrière de la référence, masse en livres).",

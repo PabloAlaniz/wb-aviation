@@ -3,11 +3,28 @@
  * Extracted for testing and reusability
  */
 import { messages as m } from "../i18n"
-import { resolveStationLabel } from "./stationLabel"
+import { resolveCombinedLabel, resolveStationLabel } from "./stationLabel"
 import { trimNumber } from "./units"
 
 /** Fuel amounts this close (lbs) are equal: absorbs floating-point leftovers. */
 const FUEL_TOLERANCE_LBS = 1e-6
+
+/**
+ * Weights this close (lbs) to a limit still count as within it. Limits
+ * certified in kg are stored as their exact lbs conversion and loads entered
+ * in kg are converted one by one, so a loading at the limit can sum a few
+ * ulps above it.
+ */
+export const WEIGHT_TOLERANCE_LBS = 1e-6
+
+/**
+ * Whether a weight is above a weight limit (both in lbs).
+ * @param {number} weight
+ * @param {number} limit
+ */
+export function exceedsWeightLimit(weight, limit) {
+  return weight > limit + WEIGHT_TOLERANCE_LBS
+}
 
 /**
  * Check if a point (CG, weight) is inside the CG envelope
@@ -149,7 +166,7 @@ export function calculateWeightBalance(aircraft, weights) {
   const centerOfGravity = calculateCG(totalMoment, totalWeight)
 
   // Validate limits
-  const isWeightOk = totalWeight <= aircraft.maxWeight
+  const isWeightOk = !exceedsWeightLimit(totalWeight, aircraft.maxWeight)
   const isCgOk = isPointInEnvelope(centerOfGravity, totalWeight, aircraft.cgEnvelope?.points || [])
 
   return {
@@ -441,10 +458,13 @@ export function buildLandingReport(aircraft, phases) {
   const { landing, zeroFuel } = phases
   const fp = m.flightPhases
 
-  if (aircraft.maxLandingWeight !== undefined && landing.totalWeight > aircraft.maxLandingWeight) {
+  if (
+    aircraft.maxLandingWeight !== undefined &&
+    exceedsWeightLimit(landing.totalWeight, aircraft.maxLandingWeight)
+  ) {
     errors.push({
       type: "landing-weight",
-      message: fp.overMaxLandingWeight(aircraft.maxLandingWeight),
+      message: fp.overMaxLandingWeight(trimNumber(aircraft.maxLandingWeight, 1)),
       value: landing.totalWeight,
       limit: aircraft.maxLandingWeight,
       severity: "high",
@@ -469,11 +489,11 @@ export function buildLandingReport(aircraft, phases) {
   }
   if (
     aircraft.maxZeroFuelWeight !== undefined &&
-    zeroFuel.totalWeight > aircraft.maxZeroFuelWeight
+    exceedsWeightLimit(zeroFuel.totalWeight, aircraft.maxZeroFuelWeight)
   ) {
     errors.push({
       type: "zero-fuel-weight",
-      message: fp.overMaxZeroFuelWeight(aircraft.maxZeroFuelWeight),
+      message: fp.overMaxZeroFuelWeight(trimNumber(aircraft.maxZeroFuelWeight, 1)),
       value: zeroFuel.totalWeight,
       limit: aircraft.maxZeroFuelWeight,
       severity: "high",
@@ -484,6 +504,24 @@ export function buildLandingReport(aircraft, phases) {
       type: "zero-fuel-cg",
       message: fp.zeroFuelOutOfEnvelope,
       value: zeroFuel.centerOfGravity,
+      severity: "medium",
+    })
+  }
+  // Combustible previsto al aterrizar por debajo de la reserva de referencia
+  // de la aeronave. Es un aviso: la reserva exigible depende de cada vuelo.
+  const reserve = aircraft.safetyFactors?.recommendedReserve?.fuel
+  const fuelAtLanding = phases.fuelLoaded - phases.fuelBurn
+  if (
+    reserve !== undefined &&
+    phases.fuelLoaded > 0 &&
+    !phases.burnExceedsFuel &&
+    fuelAtLanding < reserve - FUEL_TOLERANCE_LBS
+  ) {
+    warnings.push({
+      type: "landing-fuel-reserve",
+      message: fp.fuelBelowReserve(trimNumber(fuelAtLanding, 0), trimNumber(reserve, 0)),
+      value: fuelAtLanding,
+      limit: reserve,
       severity: "medium",
     })
   }
@@ -506,8 +544,9 @@ const STATION_MAX_TOLERANCE_LBS = 0.01
 
 /**
  * Stations loaded above their declared maximum (baggage compartment limit,
- * usable fuel capacity). One error per station; stations without `max` are
- * not checked.
+ * usable fuel capacity) and groups of stations above their combined maximum
+ * (`combinedLimits`, e.g. baggage areas 1 + 2). One error per station and
+ * per group; stations without `max` are not checked.
  * @param {import('../types').Aircraft} aircraft
  * @param {import('../types').StationWeights} weights - Ramp station weights (raw strings)
  * @returns {import('../types').SafetyIssue[]} errors
@@ -530,6 +569,20 @@ export function buildStationLimitIssues(aircraft, weights) {
       severity: "high",
     })
   }
+  for (const limit of aircraft.combinedLimits ?? []) {
+    const total = limit.keys.reduce((sum, key) => sum + parseStationWeight(weights[key]), 0)
+    if (total <= limit.max + STATION_MAX_TOLERANCE_LBS) continue
+    const label = resolveCombinedLabel(aircraft, limit, m)
+    errors.push({
+      type: "combined-max",
+      station: limit.keys.join("+"),
+      label,
+      message: m.margins.combinedOverMax(label, trimNumber(total, 1), trimNumber(limit.max, 1)),
+      value: total,
+      limit: limit.max,
+      severity: "high",
+    })
+  }
   return errors
 }
 
@@ -547,10 +600,13 @@ export function buildRampIssues(aircraft, phases, weights) {
   const errors = []
   const fp = m.flightPhases
 
-  if (aircraft.maxRampWeight !== undefined && phases.ramp.totalWeight > aircraft.maxRampWeight) {
+  if (
+    aircraft.maxRampWeight !== undefined &&
+    exceedsWeightLimit(phases.ramp.totalWeight, aircraft.maxRampWeight)
+  ) {
     errors.push({
       type: "ramp-weight",
-      message: fp.overMaxRampWeight(aircraft.maxRampWeight),
+      message: fp.overMaxRampWeight(trimNumber(aircraft.maxRampWeight, 1)),
       value: phases.ramp.totalWeight,
       limit: aircraft.maxRampWeight,
       severity: "high",

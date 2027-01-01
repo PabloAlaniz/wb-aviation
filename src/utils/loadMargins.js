@@ -4,14 +4,13 @@
  * landing weight or the CG envelope).
  */
 import {
+  WEIGHT_TOLERANCE_LBS,
   buildRampIssues,
   calculateFlightPhases,
   getFuelStationKeys,
   parseStationWeight,
 } from "./calculations"
 
-/** Weights this close (lbs) to a limit still count as within it. */
-const WEIGHT_TOLERANCE_LBS = 1e-6
 const BISECTION_STEPS = 40
 
 /**
@@ -43,9 +42,11 @@ export function buildLoadMargins(aircraft, weights, fuelBurn = 0, taxiFuel = 0) 
   const phases = calculateFlightPhases(aircraft, weights, fuelBurn, taxiFuel)
   if (!phases) return null
 
+  // A loading at the limit (within the tolerance) has no room left, not an excess
+  const payloadAvailable = aircraft.maxWeight - phases.takeoff.totalWeight
   /** @type {import('../types').LoadMargins} */
   const margins = {
-    payloadAvailable: aircraft.maxWeight - phases.takeoff.totalWeight,
+    payloadAvailable: Math.abs(payloadAvailable) <= WEIGHT_TOLERANCE_LBS ? 0 : payloadAvailable,
     extraFuel: null,
     fuelAtLanding: phases.fuelLoaded - phases.fuelBurn,
     hasFuelStation: phases.hasFuelStation,

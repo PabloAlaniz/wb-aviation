@@ -1,4 +1,13 @@
 import { seatKind } from "../utils/standardWeights.js"
+import { KG_PER_LB } from "../utils/units.js"
+
+/**
+ * Límite certificado en kg, expresado en lbs con la conversión exacta (sin
+ * redondear): así cargar justo el valor certificado en kg queda dentro del
+ * límite. La UI redondea solo al mostrar.
+ * @param {number} value - kg
+ */
+const kg = (value) => value / KG_PER_LB
 
 /**
  * Aircraft database for W&B calculations.
@@ -9,6 +18,7 @@ import { seatKind } from "../utils/standardWeights.js"
  * - loadStations: ordered UI config for the load form ({ key, labelKey, max?, placeholder })
  *   labelKey points into the i18n `stations` namespace (e.g. "stations.pilot");
  *   max and placeholder are in lbs
+ * - combinedLimits (optional): [{ keys, max }], max total load (lbs) across stations
  * - cgLimits: { forward, aft } in inches
  * - cgEnvelope.points: closed polygon of { arm, weight } pairs
  * - safetyFactors, metadata and dataValidation (see docs/aircraft-data.md)
@@ -128,7 +138,10 @@ export const aircraftData = {
       weightMargin: 0.95, // 95% del peso máximo como alerta
       cgMargin: 0.1, // 0.1" de margen en límites de CG
       recommendedReserve: {
-        fuel: 200, // lbs de combustible de reserva recomendado
+        // Unos 45 min de crucero. Business & Commercial Aviation (ago-1972, informe del E90)
+        // publica 48 gal/h en crucero de largo alcance y 69 gal/h en alta velocidad: a
+        // 6.7 lbs/gal son 241 y 347 lbs en 45 min. Se usa un valor intermedio.
+        fuel: 300,
         weight: 200, // lbs de margen de peso recomendado
       },
     },
@@ -141,6 +154,7 @@ export const aircraftData = {
         "Estaciones de carga específicas para otras aeronaves",
         "Verificación de número de serie específico para validación de peso vacío",
         "Pesos máximos de aterrizaje y sin combustible (MLW/MZFW) según TCDS 3A20 (no cargados: no se validan)",
+        "Reserva de combustible de referencia (300 lbs): unos 45 min entre el consumo de crucero de largo alcance (48 gal/h) y el de alta velocidad (69 gal/h) publicados para el E90; no sale del POH: calcule la reserva con los consumos del manual y la normativa de su operación",
       ],
     },
   },
@@ -255,6 +269,9 @@ export const aircraftData = {
       weightMargin: 0.95,
       cgMargin: 0.1,
       recommendedReserve: {
+        // Unos 45 min de crucero. Consumos publicados para el B200 (jetav.com, ficha de
+        // performance): 339 lbs/h en largo alcance (FL290) y 700 lbs/h en alta velocidad
+        // (FL220), o sea 254 y 525 lbs en 45 min. Se usa un valor intermedio.
         fuel: 400,
         weight: 200,
       },
@@ -269,6 +286,7 @@ export const aircraftData = {
         "Peso máximo sin combustible: la planilla usa 10,400 lbs; verificar el de su número de serie y modificaciones",
         "Envolvente de CG contra el POH vigente (límites del TCDS A24CE)",
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
+        "Reserva de combustible de referencia (400 lbs): unos 45 min entre el consumo de crucero de largo alcance (339 lbs/h) y el de alta velocidad (700 lbs/h) publicados para el B200; no sale del POH: calcule la reserva con los consumos del manual y la normativa de su operación",
       ],
     },
   },
@@ -380,6 +398,9 @@ export const aircraftData = {
       weightMargin: 0.95,
       cgMargin: 0.1,
       recommendedReserve: {
+        // Unos 45 min de crucero. Consumos publicados para el B200 (jetav.com, ficha de
+        // performance): 339 lbs/h en largo alcance (FL290) y 700 lbs/h en alta velocidad
+        // (FL220), o sea 254 y 525 lbs en 45 min. Se usa un valor intermedio.
         fuel: 400,
         weight: 200,
       },
@@ -394,6 +415,7 @@ export const aircraftData = {
         "Peso máximo sin combustible: la planilla usa 10,400 lbs; verificar el de su número de serie y modificaciones",
         "Envolvente de CG contra el POH vigente (límites del TCDS A24CE)",
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
+        "Reserva de combustible de referencia (400 lbs): unos 45 min entre el consumo de crucero de largo alcance (339 lbs/h) y el de alta velocidad (700 lbs/h) publicados para el B200; no sale del POH: calcule la reserva con los consumos del manual y la normativa de su operación",
       ],
     },
   },
@@ -517,6 +539,9 @@ export const aircraftData = {
       weightMargin: 0.95,
       cgMargin: 0.1,
       recommendedReserve: {
+        // Unos 45 min de crucero. Consumos publicados para el 1900D (jetav.com, ficha de
+        // performance): 536 lbs/h en largo alcance y 746 lbs/h en alta velocidad (FL250),
+        // o sea 402 y 560 lbs en 45 min. Se usa un valor intermedio.
         fuel: 500,
         weight: 200,
       },
@@ -531,6 +556,7 @@ export const aircraftData = {
         'Tabla de momentos de combustible por cantidad (se usa el brazo de tanques llenos, 295.72")',
         "Límites de carga de cada compartimiento de equipaje",
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
+        "Reserva de combustible de referencia (500 lbs): unos 45 min entre el consumo de crucero de largo alcance (536 lbs/h) y el de alta velocidad (746 lbs/h) publicados para el 1900D; no sale del POH: calcule la reserva con los consumos del manual y la normativa de su operación",
       ],
     },
   },
@@ -546,10 +572,10 @@ export const aircraftData = {
       productionYears: "1998-presente",
       totalProduced: 3000,
       engines: "1x Lycoming IO-360-L2A (180 HP)",
-      lastDataVerification: "2026-06-10",
+      lastDataVerification: "2027-01-01",
       sourceDocuments: [
         "FAA TCDS 3A12 (Cessna 172 series)",
-        "POH Cessna 172S (Sección 6, Weight & Balance) - referencia general",
+        "Cessna 172S NAV III (GFC 700) Information Manual 172SPHBUS-00, 20-dic-2007 (copia del manual de vuelo aprobado a su fecha de emisión), Secciones 1, 2 y 6: https://sanfernando35.cap.gov/media/documents/c172gfc700poh_F8505EA32059C.pdf",
       ],
       dataReliability: "estimated", // datos de referencia: el peso vacío real varía por aeronave
       notes:
@@ -574,6 +600,7 @@ export const aircraftData = {
     emptyWeight: 1663,
     emptyArm: 41.0,
     maxWeight: 2550, // Peso máximo de despegue/aterrizaje, categoría normal
+    maxRampWeight: 2558, // Manual 172S Sección 2: rampa 2558 lbs (8 lbs para puesta en marcha y rodaje)
     maxLandingWeight: 2550, // POH 172S Sección 2 (Limitaciones): máx. aterrizaje = máx. despegue, categoría normal
 
     operationalLimits: {
@@ -600,7 +627,7 @@ export const aircraftData = {
       baggage2: 123.0,
       fuel: 48.0,
       notes:
-        'Brazos típicos del POH 172S: asientos delanteros 37" (ajustables), banco trasero 73", equipaje área 1 (95", máx 120 lbs), área 2 (123", máx 50 lbs), combustible 48".',
+        'Brazos del manual 172S (Fig. 6-5): asientos delanteros 37" (ajustables, 34" a 46"), banco trasero 73", equipaje área 1 (95", máx 120 lbs), área 2 (123", máx 50 lbs), combustible 48".',
     },
 
     loadStations: [
@@ -620,6 +647,9 @@ export const aircraftData = {
       },
     ],
 
+    // Manual 172S Sección 2 (nota) y Fig. 6-3: el total de las áreas de equipaje no supera 120 lbs
+    combinedLimits: [{ keys: ["baggage1", "baggage2"], max: 120 }],
+
     // Envolvente categoría normal (lbs vs pulgadas aft of datum)
     cgEnvelope: {
       points: [
@@ -630,7 +660,7 @@ export const aircraftData = {
         { arm: 47.3, weight: 1500 },
         { arm: 35.0, weight: 1500 },
       ],
-      source: "POH Cessna 172S, Sección 6 (categoría normal) - referencia general",
+      source: "Manual Cessna 172S NAV III 172SPHBUS-00, Sección 2 (categoría normal)",
       verificationStatus: "estimated",
     },
 
@@ -644,12 +674,17 @@ export const aircraftData = {
     },
 
     dataValidation: {
-      lastUpdated: "2026-06-10",
-      verifiedAgainst: ["FAA TCDS 3A12 (referencia general)"],
+      lastUpdated: "2027-01-01",
+      verifiedAgainst: [
+        "FAA TCDS 3A12 (referencia general)",
+        "Manual Cessna 172S NAV III 172SPHBUS-00 (2007), Secciones 1, 2 y 6: pesos máximos, envolvente normal, brazos, equipaje y combustible usable",
+      ],
       pendingVerification: [
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
-        "Verificación de envolvente contra POH de la variante y año específicos",
-        "Límites de equipaje combinado (máx 120 lbs entre áreas 1 y 2)",
+        'Brazo del peso vacío (41.0") sin fuente: el manual da 1663 lbs de peso vacío estándar, y su ejemplo de carga usa 1642 lbs a 38.1"',
+        "Otras variantes y años del 172S: verificar contra el POH de su número de serie",
+        'Categoría utilitaria (máx 2200 lbs, CG 35.0" a 40.5", sin pasajeros traseros ni equipaje) no modelada',
+        "TCDS 3A12 vigente no contrastado punto por punto",
       ],
     },
   },
@@ -693,6 +728,7 @@ export const aircraftData = {
     emptyWeight: 1136,
     emptyArm: 29.93,
     maxWeight: 1670, // TCDS 3A19: máx. 1670 lbs (rampa 1675 lbs, S/N 15282032 y posteriores)
+    maxRampWeight: 1675, // TCDS 3A19 / POH 152 Sección 2: rampa 1675 lbs
     maxLandingWeight: 1670, // POH 152 Sección 2 (Weight Limits): máx. aterrizaje 1670 lbs
 
     operationalLimits: {
@@ -733,6 +769,9 @@ export const aircraftData = {
       },
     ],
 
+    // POH 152 Fig. 6-3: el total de las áreas de equipaje 1 y 2 no supera 120 lbs
+    combinedLimits: [{ keys: ["baggage1", "baggage2"], max: 120 }],
+
     // Envolvente categoría utilitaria según TCDS 3A19 / POH 152 Sección 2.
     // El borde inferior (1000 lbs) es solo el piso del gráfico del POH (Fig. 6-8), no un límite.
     cgEnvelope: {
@@ -766,8 +805,7 @@ export const aircraftData = {
       pendingVerification: [
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
         'Tanques long range (37.5 gal usables a 39.5") no modelados: solo tanques estándar',
-        "Peso de rampa 1675 lbs (5 lbs para puesta en marcha y rodaje) no modelado",
-        "Límite combinado de equipaje (áreas 1 + 2 ≤ 120 lbs) no validado automáticamente",
+        "Peso de rampa 1675 lbs: aplica a S/N 15282032 y posteriores (TCDS 3A19)",
         "Asiento infantil opcional en área 1 no modelado",
       ],
     },
@@ -787,8 +825,8 @@ export const aircraftData = {
       lastDataVerification: "2026-10-14",
       sourceDocuments: [
         "FAA TCDS 2A13 Rev. 48, Secciones XVI-B y XVI-C (PA-28-161): https://touringmachine.com/Cherokee/PDFs/Cherokee%20Type%20Certificate%20Data%20Sheet%202A13.pdf",
-        "Piper PA-28-161 Warrior II POH, Report VB-1180, Sección 2 (Limitaciones): https://www.desu.edu/sites/business/files/document/11/warrior_161_section_2_limitations.pdf",
-        "Piper PA-28-161 Warrior II POH, Report VB-1180, Sección 6 (Figuras 6-11 y 6-15): https://www.desu.edu/sites/business/files/document/11/warrior_161_section_6_weight_and_balance_200_pbi.pdf",
+        "Piper PA-28-161 Warrior II POH, Report VB-1180, Sección 2 (Limitaciones; copia archivada, el original ya no está en línea): https://web.archive.org/web/20250926050858/https://www.desu.edu/sites/business/files/document/11/warrior_161_section_2_limitations.pdf",
+        "Piper PA-28-161 Warrior II POH, Report VB-1180, Sección 6 (Figuras 6-11 y 6-15; copia archivada, el original ya no está en línea): https://web.archive.org/web/20250929073528/https://www.desu.edu/sites/business/files/document/11/warrior_161_section_6_weight_and_balance_200_pbi.pdf",
         "Ejemplo de peso vacío de un Warrior real (Beale Aero Club, pregunta 18): https://bealefss.com/wp-content/uploads/2024/05/PA28-MAKEMODEL-2020.pdf",
       ],
       dataReliability: "verified-partial",
@@ -819,6 +857,7 @@ export const aircraftData = {
     emptyWeight: 1478.4,
     emptyArm: 85.14,
     maxWeight: 2440, // TCDS 2A13 / POH VB-1180 2.11: despegue 2440 lbs (rampa 2447 lbs), categoría normal
+    maxRampWeight: 2447, // TCDS 2A13 (XVI-B/C): rampa 2447 lbs, categoría normal
 
     operationalLimits: {
       fuelCapacity: 50, // gal totales (48 usables)
@@ -894,13 +933,13 @@ export const aircraftData = {
         'No aplica a Warrior II S/N 28-7716001 a 28-8216300 ni con Kit 88050 (máx 2325 lbs, límite delantero 87.0" a 2325 lbs)',
         "Categoría utilitaria (máx 2020 lbs, sin pasajeros traseros ni equipaje) no modelada",
         "Peso máximo de aterrizaje: el POH no lo declara por separado (no cargado)",
-        "Peso de rampa 2447 lbs (7 lbs para puesta en marcha y rodaje) no modelado",
         "Revisión vigente del TCDS 2A13 (la copia consultada es Rev. 48)",
       ],
     },
   },
 
   // Fuente métrica (kg, m). Conversiones: 1 kg = 2.20462 lbs, 1 m = 39.3701 in.
+  // Los límites de peso certificados en kg se guardan con kg() (conversión exacta).
   // Los límites de CG se redondean a 0.01" hacia adentro del rango (conservador).
   "tecnam-p2008-jc": {
     name: "Tecnam P2008 JC",
@@ -939,8 +978,8 @@ export const aircraftData = {
     // AFM Sección 6 ejemplo: 369.0 kg a 1.89 m -> 813.5 lbs a 74.41"
     emptyWeight: 813.5,
     emptyArm: 74.41,
-    maxWeight: 1388, // TCDS/AFM: 630 kg (1388 lb)
-    maxLandingWeight: 1388, // TCDS/AFM: aterrizaje 630 kg (1388 lb)
+    maxWeight: kg(630), // TCDS/AFM: 630 kg (1388.9 lbs)
+    maxLandingWeight: kg(630), // TCDS/AFM: aterrizaje 630 kg
 
     operationalLimits: {
       fuelCapacity: 32.76, // gal totales (124 L); 32 gal (120 L) usables
@@ -967,11 +1006,11 @@ export const aircraftData = {
     loadStations: [
       { key: "pilot", labelKey: "stations.pilot", placeholder: "170" },
       { key: "copilot", labelKey: "stations.frontPassenger", placeholder: "170" },
-      { key: "baggage", labelKey: "stations.baggage", max: 44, placeholder: "10" },
+      { key: "baggage", labelKey: "stations.baggage", max: kg(20), placeholder: "10" }, // 20 kg
       {
         key: "fuel",
         labelKey: "stations.fuel",
-        max: 190, // 120 L usables x 0.72 kg/L = 86.4 kg = 190.5 lbs
+        max: kg(86.4), // 120 L usables x 0.72 kg/L = 86.4 kg (190.5 lbs)
         placeholder: "150",
         fullWidth: true,
         isFuel: true,
@@ -983,8 +1022,8 @@ export const aircraftData = {
     cgEnvelope: {
       points: [
         { arm: 72.49, weight: 700 },
-        { arm: 72.49, weight: 1388 },
-        { arm: 77.87, weight: 1388 },
+        { arm: 72.49, weight: kg(630) },
+        { arm: 77.87, weight: kg(630) },
         { arm: 77.87, weight: 700 },
         { arm: 72.49, weight: 700 },
       ],
@@ -1018,6 +1057,7 @@ export const aircraftData = {
   },
 
   // Fuente métrica (kg, m). Conversiones: 1 kg = 2.20462 lbs, 1 m = 39.3701 in.
+  // Los límites de peso certificados en kg se guardan con kg() (conversión exacta).
   // Los límites de CG se redondean a 0.01" hacia adentro del rango (conservador).
   "tecnam-p2002-jf": {
     name: "Tecnam P2002 JF",
@@ -1056,9 +1096,9 @@ export const aircraftData = {
     // AFM Tabla 6-2: 350 kg a 1.66 m (581 kgm) -> 771.6 lbs a 65.35"
     emptyWeight: 771.6,
     emptyArm: 65.35,
-    maxWeight: 1278, // TCDS/AFM: 580 kg = 1278.7 lbs, redondeado hacia abajo
-    maxLandingWeight: 1278, // TCDS/AFM: aterrizaje 580 kg
-    maxZeroFuelWeight: 1278, // TCDS: Zero Fuel 580 kg
+    maxWeight: kg(580), // TCDS/AFM: 580 kg (1278.7 lbs)
+    maxLandingWeight: kg(580), // TCDS/AFM: aterrizaje 580 kg
+    maxZeroFuelWeight: kg(580), // TCDS: Zero Fuel 580 kg
 
     operationalLimits: {
       fuelCapacity: 26.4, // gal totales (100 L); 99 L usables
@@ -1085,11 +1125,11 @@ export const aircraftData = {
     loadStations: [
       { key: "pilot", labelKey: "stations.pilot", placeholder: "170" },
       { key: "copilot", labelKey: "stations.copilot", placeholder: "170" },
-      { key: "baggage", labelKey: "stations.baggage", max: 44, placeholder: "10" },
+      { key: "baggage", labelKey: "stations.baggage", max: kg(20), placeholder: "10" }, // 20 kg
       {
         key: "fuel",
         labelKey: "stations.fuel",
-        max: 157, // 99 L usables x 0.72 kg/L = 71.3 kg = 157.1 lbs
+        max: kg(71.28), // 99 L usables x 0.72 kg/L = 71.28 kg (157.1 lbs)
         placeholder: "127",
         fullWidth: true,
         isFuel: true,
@@ -1101,8 +1141,8 @@ export const aircraftData = {
     cgEnvelope: {
       points: [
         { arm: 66.66, weight: 700 },
-        { arm: 66.66, weight: 1278 },
-        { arm: 70.15, weight: 1278 },
+        { arm: 66.66, weight: kg(580) },
+        { arm: 70.15, weight: kg(580) },
         { arm: 70.15, weight: 700 },
         { arm: 66.66, weight: 700 },
       ],
@@ -1176,8 +1216,9 @@ export const aircraftData = {
     // AFM Fig. 6.7 ejemplo: 1153 lbs, momento 12562 in·lbs -> brazo 12562/1153 = 10.895"
     emptyWeight: 1153,
     emptyArm: 10.895,
-    maxWeight: 1653, // AFM 2.7: despegue 1653 lbs (750 kg); rampa 1660 lbs
-    maxLandingWeight: 1653, // AFM 2.7: aterrizaje 1653 lbs (750 kg)
+    maxWeight: kg(750), // AFM 2.7 / TCDS: despegue 750 kg (1653 lbs); rampa 1660 lbs
+    maxRampWeight: kg(753), // AFM 2.7: rampa 1660 lbs (753 kg)
+    maxLandingWeight: kg(750), // AFM 2.7 / TCDS: aterrizaje 750 kg (1653 lbs)
 
     operationalLimits: {
       fuelCapacity: 24.5, // gal totales (24.0 usables)
@@ -1205,25 +1246,28 @@ export const aircraftData = {
     loadStations: [
       { key: "pilot", labelKey: "stations.pilot", placeholder: "170" },
       { key: "copilot", labelKey: "stations.frontPassenger", placeholder: "170" },
-      { key: "baggage1", labelKey: "stations.baggage", max: 44, placeholder: "10" },
-      { key: "baggage2", labelKey: "stations.baggageExtension", max: 44, placeholder: "0" },
+      { key: "baggage1", labelKey: "stations.baggage", max: kg(20), placeholder: "10" }, // 20 kg
+      { key: "baggage2", labelKey: "stations.baggageExtension", max: kg(20), placeholder: "0" }, // 20 kg
       {
         key: "fuel",
         labelKey: "stations.fuel",
-        max: 144, // 24.0 gal usables x 6 lbs/gal (AFM usa 6.01 lb/gal: 144.2 lbs)
+        max: 144.24, // 24.0 gal usables x 6.01 lbs/gal, la densidad del AFM (a 6 lbs/gal: 144 lbs)
         placeholder: "144",
         fullWidth: true,
         isFuel: true,
       },
     ],
 
+    // AFM Fig. 6.7: equipaje + extensión no superan 44 lbs (20 kg) en total
+    combinedLimits: [{ keys: ["baggage1", "baggage2"], max: kg(20) }],
+
     // Rango constante (rectángulo). El borde inferior (1200 lbs) es el piso del
     // gráfico de momentos del AFM (Fig. 6.8), no un límite declarado.
     cgEnvelope: {
       points: [
         { arm: 7.96, weight: 1200 },
-        { arm: 7.96, weight: 1653 },
-        { arm: 12.48, weight: 1653 },
+        { arm: 7.96, weight: kg(750) },
+        { arm: 12.48, weight: kg(750) },
         { arm: 12.48, weight: 1200 },
         { arm: 7.96, weight: 1200 },
       ],
@@ -1250,7 +1294,6 @@ export const aircraftData = {
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
         "Configuración 800 kg (Suplemento 4, hélice Sensenich; envolvente 205-309 mm a 800 kg) no modelada",
         "S/N C0001 a C0013 (21.3 gal usables) y tanque Dwg. 22-2813 (20.0 gal usables) tienen menos combustible usable",
-        "Límite combinado de equipaje (equipaje + extensión ≤ 44 lbs) no validado automáticamente",
         "TCDS FAA TA4CH no consultado (solo EASA)",
       ],
     },
@@ -1297,8 +1340,8 @@ export const aircraftData = {
     // AFM Rev. 7 ejemplo (6.4.3): 1620 lbs, momento 152762 in·lbs -> brazo 152762/1620 = 94.30"
     emptyWeight: 1620,
     emptyArm: 94.3,
-    maxWeight: 2535, // TCDS/AFM: 1150 kg (2535 lb) categoría normal
-    maxLandingWeight: 2407, // TCDS/AFM: 1092 kg (2407 lb) con tren original; 2535 lb con MÄM 40-123
+    maxWeight: kg(1150), // TCDS/AFM: 1150 kg (2535 lb) categoría normal
+    maxLandingWeight: kg(1092), // TCDS/AFM: 1092 kg (2407 lb) con tren original; 1150 kg con MÄM 40-123
 
     operationalLimits: {
       fuelCapacity: 41.2, // gal totales, tanques estándar (40.2 usables)
@@ -1329,11 +1372,11 @@ export const aircraftData = {
       { key: "copilot", labelKey: "stations.frontPassenger", placeholder: "170" },
       { key: "passenger1", labelKey: "stations.rearPassenger1", placeholder: "170" },
       { key: "passenger2", labelKey: "stations.rearPassenger2", placeholder: "170" },
-      { key: "baggage", labelKey: "stations.baggage", max: 66, placeholder: "30" },
+      { key: "baggage", labelKey: "stations.baggage", max: kg(30), placeholder: "30" }, // 30 kg
       {
         key: "fuel",
         labelKey: "stations.fuel",
-        max: 241, // 40.2 gal usables x 6 lbs/gal
+        max: 241.2, // 40.2 gal usables x 6 lbs/gal
         placeholder: "241",
         fullWidth: true,
         isFuel: true,
@@ -1344,12 +1387,12 @@ export const aircraftData = {
     // es el peso mínimo del rango de CG declarado en el AFM.
     cgEnvelope: {
       points: [
-        { arm: 94.5, weight: 1720 },
-        { arm: 94.5, weight: 2161 },
-        { arm: 96.9, weight: 2535 },
-        { arm: 102.0, weight: 2535 },
-        { arm: 102.0, weight: 1720 },
-        { arm: 94.5, weight: 1720 },
+        { arm: 94.5, weight: kg(780) },
+        { arm: 94.5, weight: kg(980) },
+        { arm: 96.9, weight: kg(1150) },
+        { arm: 102.0, weight: kg(1150) },
+        { arm: 102.0, weight: kg(780) },
+        { arm: 94.5, weight: kg(780) },
       ],
       source: "AFM DA 40 Rev. 7 Sección 2.8 / 6.4.4 y TCDS EASA.IM.A.022 Issue 24",
       verificationStatus: "estimated",

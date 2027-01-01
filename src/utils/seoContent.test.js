@@ -9,6 +9,7 @@ import {
   aircraftDatasetJsonLd,
   articleJsonLd,
   breadcrumbJsonLd,
+  combinedLimitRows,
   definedTermSetJsonLd,
   howToJsonLd,
   envelopeRows,
@@ -54,6 +55,19 @@ describe("stationRows", () => {
 
   it("translates labels", () => {
     expect(stationRows(cessna, en)[0].label).toBe(en.stations.pilot)
+  })
+})
+
+describe("combinedLimitRows", () => {
+  it("lists the limits shared by several stations with a translated label", () => {
+    expect(combinedLimitRows(cessna, es)).toEqual([
+      { key: "baggage1+baggage2", label: "Equipaje área 1 + Equipaje área 2", max: 120 },
+    ])
+    expect(combinedLimitRows(cessna, en)[0].label).toBe("Baggage area 1 + Baggage area 2")
+  })
+
+  it("is empty for aircraft without combined limits", () => {
+    expect(combinedLimitRows(aircraftData["king-air-echo-90"], es)).toEqual([])
   })
 })
 

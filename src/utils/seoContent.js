@@ -3,7 +3,7 @@
  * static, indexable content of the Astro pages (tables, FAQ, JSON-LD).
  * Pure: no DOM, no globals.
  */
-import { resolveStationLabel } from "./stationLabel"
+import { resolveCombinedLabel, resolveStationLabel } from "./stationLabel"
 import { KG_PER_LB } from "./units"
 import { SITE_URL } from "./routes.js"
 
@@ -95,6 +95,21 @@ export function stationRows(aircraft, messages) {
       max: typeof station.max === "number" ? station.max : null,
     }
   })
+}
+
+/**
+ * Limits on the total load of several stations (e.g. baggage areas 1 + 2),
+ * for the notes under the stations table.
+ * @param {Aircraft} aircraft
+ * @param {Messages} messages
+ * @returns {{ key: string, label: string, max: number }[]}
+ */
+export function combinedLimitRows(aircraft, messages) {
+  return (aircraft.combinedLimits ?? []).map((limit) => ({
+    key: limit.keys.join("+"),
+    label: resolveCombinedLabel(aircraft, limit, messages),
+    max: limit.max,
+  }))
 }
 
 /**

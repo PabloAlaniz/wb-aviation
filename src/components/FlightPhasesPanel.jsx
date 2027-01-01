@@ -3,6 +3,7 @@ import { Badge } from "./Badge"
 import { messages as m } from "../i18n"
 import { armSuffix, armToDisplay, unitSymbols, weightToDisplay } from "../utils/units"
 import { localizeLandingIssue as issueText } from "../utils/safetyDisplay"
+import { exceedsWeightLimit } from "../utils/calculations"
 
 /**
  * Ramp (when there is taxi fuel) / takeoff / landing / zero-fuel table plus
@@ -75,7 +76,7 @@ export function FlightPhasesPanel({ phases, report, maxRampWeight, units = "impe
  */
 function RampStatus({ weight, maxRampWeight }) {
   if (maxRampWeight === undefined) return <span className="text-gray-500">—</span>
-  return weight <= maxRampWeight ? (
+  return !exceedsWeightLimit(weight, maxRampWeight) ? (
     <Badge variant="default" className="bg-green-500">
       {m.results.ok}
     </Badge>

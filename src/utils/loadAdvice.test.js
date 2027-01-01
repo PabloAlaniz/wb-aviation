@@ -70,6 +70,19 @@ describe("buildLoadAdvice", () => {
     ])
   })
 
+  it("does not suggest loads that would break a combined limit", () => {
+    const aircraft = {
+      ...trainer,
+      cgEnvelope: box(39, 47),
+      stations: { ...trainer.stations, locker: 95 },
+      loadStations: [...trainer.loadStations, { key: "locker", label: "Locker", max: 100 }],
+      // baggage + locker: 2 lbs of room left, less than the 4 lbs that fix the CG
+      combinedLimits: [{ keys: ["baggage", "locker"], max: 2 }],
+    }
+    const advice = buildLoadAdvice(aircraft, { pilot: "600" })
+    expect(advice.options).toEqual([{ kind: "add", station: "fuel", amount: 23 }])
+  })
+
   it("steps in whole kilograms when asked to", () => {
     const aircraft = { ...trainer, cgEnvelope: box(39, 47) }
     const advice = buildLoadAdvice(aircraft, { pilot: "600" }, 0, 0, 1 / KG_PER_LB)
