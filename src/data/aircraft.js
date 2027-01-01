@@ -1,4 +1,13 @@
 import { seatKind } from "../utils/standardWeights.js"
+import { KG_PER_LB } from "../utils/units.js"
+
+/**
+ * Límite certificado en kg, expresado en lbs con la conversión exacta (sin
+ * redondear): así cargar justo el valor certificado en kg queda dentro del
+ * límite. La UI redondea solo al mostrar.
+ * @param {number} value - kg
+ */
+const kg = (value) => value / KG_PER_LB
 
 /**
  * Aircraft database for W&B calculations.
@@ -901,6 +910,7 @@ export const aircraftData = {
   },
 
   // Fuente métrica (kg, m). Conversiones: 1 kg = 2.20462 lbs, 1 m = 39.3701 in.
+  // Los límites de peso certificados en kg se guardan con kg() (conversión exacta).
   // Los límites de CG se redondean a 0.01" hacia adentro del rango (conservador).
   "tecnam-p2008-jc": {
     name: "Tecnam P2008 JC",
@@ -939,8 +949,8 @@ export const aircraftData = {
     // AFM Sección 6 ejemplo: 369.0 kg a 1.89 m -> 813.5 lbs a 74.41"
     emptyWeight: 813.5,
     emptyArm: 74.41,
-    maxWeight: 1388, // TCDS/AFM: 630 kg (1388 lb)
-    maxLandingWeight: 1388, // TCDS/AFM: aterrizaje 630 kg (1388 lb)
+    maxWeight: kg(630), // TCDS/AFM: 630 kg (1388.9 lbs)
+    maxLandingWeight: kg(630), // TCDS/AFM: aterrizaje 630 kg
 
     operationalLimits: {
       fuelCapacity: 32.76, // gal totales (124 L); 32 gal (120 L) usables
@@ -967,11 +977,11 @@ export const aircraftData = {
     loadStations: [
       { key: "pilot", labelKey: "stations.pilot", placeholder: "170" },
       { key: "copilot", labelKey: "stations.frontPassenger", placeholder: "170" },
-      { key: "baggage", labelKey: "stations.baggage", max: 44, placeholder: "10" },
+      { key: "baggage", labelKey: "stations.baggage", max: kg(20), placeholder: "10" }, // 20 kg
       {
         key: "fuel",
         labelKey: "stations.fuel",
-        max: 190, // 120 L usables x 0.72 kg/L = 86.4 kg = 190.5 lbs
+        max: kg(86.4), // 120 L usables x 0.72 kg/L = 86.4 kg (190.5 lbs)
         placeholder: "150",
         fullWidth: true,
         isFuel: true,
@@ -983,8 +993,8 @@ export const aircraftData = {
     cgEnvelope: {
       points: [
         { arm: 72.49, weight: 700 },
-        { arm: 72.49, weight: 1388 },
-        { arm: 77.87, weight: 1388 },
+        { arm: 72.49, weight: kg(630) },
+        { arm: 77.87, weight: kg(630) },
         { arm: 77.87, weight: 700 },
         { arm: 72.49, weight: 700 },
       ],
@@ -1018,6 +1028,7 @@ export const aircraftData = {
   },
 
   // Fuente métrica (kg, m). Conversiones: 1 kg = 2.20462 lbs, 1 m = 39.3701 in.
+  // Los límites de peso certificados en kg se guardan con kg() (conversión exacta).
   // Los límites de CG se redondean a 0.01" hacia adentro del rango (conservador).
   "tecnam-p2002-jf": {
     name: "Tecnam P2002 JF",
@@ -1056,9 +1067,9 @@ export const aircraftData = {
     // AFM Tabla 6-2: 350 kg a 1.66 m (581 kgm) -> 771.6 lbs a 65.35"
     emptyWeight: 771.6,
     emptyArm: 65.35,
-    maxWeight: 1278, // TCDS/AFM: 580 kg = 1278.7 lbs, redondeado hacia abajo
-    maxLandingWeight: 1278, // TCDS/AFM: aterrizaje 580 kg
-    maxZeroFuelWeight: 1278, // TCDS: Zero Fuel 580 kg
+    maxWeight: kg(580), // TCDS/AFM: 580 kg (1278.7 lbs)
+    maxLandingWeight: kg(580), // TCDS/AFM: aterrizaje 580 kg
+    maxZeroFuelWeight: kg(580), // TCDS: Zero Fuel 580 kg
 
     operationalLimits: {
       fuelCapacity: 26.4, // gal totales (100 L); 99 L usables
@@ -1085,11 +1096,11 @@ export const aircraftData = {
     loadStations: [
       { key: "pilot", labelKey: "stations.pilot", placeholder: "170" },
       { key: "copilot", labelKey: "stations.copilot", placeholder: "170" },
-      { key: "baggage", labelKey: "stations.baggage", max: 44, placeholder: "10" },
+      { key: "baggage", labelKey: "stations.baggage", max: kg(20), placeholder: "10" }, // 20 kg
       {
         key: "fuel",
         labelKey: "stations.fuel",
-        max: 157, // 99 L usables x 0.72 kg/L = 71.3 kg = 157.1 lbs
+        max: kg(71.28), // 99 L usables x 0.72 kg/L = 71.28 kg (157.1 lbs)
         placeholder: "127",
         fullWidth: true,
         isFuel: true,
@@ -1101,8 +1112,8 @@ export const aircraftData = {
     cgEnvelope: {
       points: [
         { arm: 66.66, weight: 700 },
-        { arm: 66.66, weight: 1278 },
-        { arm: 70.15, weight: 1278 },
+        { arm: 66.66, weight: kg(580) },
+        { arm: 70.15, weight: kg(580) },
         { arm: 70.15, weight: 700 },
         { arm: 66.66, weight: 700 },
       ],
@@ -1176,8 +1187,8 @@ export const aircraftData = {
     // AFM Fig. 6.7 ejemplo: 1153 lbs, momento 12562 in·lbs -> brazo 12562/1153 = 10.895"
     emptyWeight: 1153,
     emptyArm: 10.895,
-    maxWeight: 1653, // AFM 2.7: despegue 1653 lbs (750 kg); rampa 1660 lbs
-    maxLandingWeight: 1653, // AFM 2.7: aterrizaje 1653 lbs (750 kg)
+    maxWeight: kg(750), // AFM 2.7 / TCDS: despegue 750 kg (1653 lbs); rampa 1660 lbs
+    maxLandingWeight: kg(750), // AFM 2.7 / TCDS: aterrizaje 750 kg (1653 lbs)
 
     operationalLimits: {
       fuelCapacity: 24.5, // gal totales (24.0 usables)
@@ -1205,8 +1216,8 @@ export const aircraftData = {
     loadStations: [
       { key: "pilot", labelKey: "stations.pilot", placeholder: "170" },
       { key: "copilot", labelKey: "stations.frontPassenger", placeholder: "170" },
-      { key: "baggage1", labelKey: "stations.baggage", max: 44, placeholder: "10" },
-      { key: "baggage2", labelKey: "stations.baggageExtension", max: 44, placeholder: "0" },
+      { key: "baggage1", labelKey: "stations.baggage", max: kg(20), placeholder: "10" }, // 20 kg
+      { key: "baggage2", labelKey: "stations.baggageExtension", max: kg(20), placeholder: "0" }, // 20 kg
       {
         key: "fuel",
         labelKey: "stations.fuel",
@@ -1222,8 +1233,8 @@ export const aircraftData = {
     cgEnvelope: {
       points: [
         { arm: 7.96, weight: 1200 },
-        { arm: 7.96, weight: 1653 },
-        { arm: 12.48, weight: 1653 },
+        { arm: 7.96, weight: kg(750) },
+        { arm: 12.48, weight: kg(750) },
         { arm: 12.48, weight: 1200 },
         { arm: 7.96, weight: 1200 },
       ],
@@ -1297,8 +1308,8 @@ export const aircraftData = {
     // AFM Rev. 7 ejemplo (6.4.3): 1620 lbs, momento 152762 in·lbs -> brazo 152762/1620 = 94.30"
     emptyWeight: 1620,
     emptyArm: 94.3,
-    maxWeight: 2535, // TCDS/AFM: 1150 kg (2535 lb) categoría normal
-    maxLandingWeight: 2407, // TCDS/AFM: 1092 kg (2407 lb) con tren original; 2535 lb con MÄM 40-123
+    maxWeight: kg(1150), // TCDS/AFM: 1150 kg (2535 lb) categoría normal
+    maxLandingWeight: kg(1092), // TCDS/AFM: 1092 kg (2407 lb) con tren original; 1150 kg con MÄM 40-123
 
     operationalLimits: {
       fuelCapacity: 41.2, // gal totales, tanques estándar (40.2 usables)
@@ -1329,11 +1340,11 @@ export const aircraftData = {
       { key: "copilot", labelKey: "stations.frontPassenger", placeholder: "170" },
       { key: "passenger1", labelKey: "stations.rearPassenger1", placeholder: "170" },
       { key: "passenger2", labelKey: "stations.rearPassenger2", placeholder: "170" },
-      { key: "baggage", labelKey: "stations.baggage", max: 66, placeholder: "30" },
+      { key: "baggage", labelKey: "stations.baggage", max: kg(30), placeholder: "30" }, // 30 kg
       {
         key: "fuel",
         labelKey: "stations.fuel",
-        max: 241, // 40.2 gal usables x 6 lbs/gal
+        max: 241.2, // 40.2 gal usables x 6 lbs/gal
         placeholder: "241",
         fullWidth: true,
         isFuel: true,
@@ -1344,12 +1355,12 @@ export const aircraftData = {
     // es el peso mínimo del rango de CG declarado en el AFM.
     cgEnvelope: {
       points: [
-        { arm: 94.5, weight: 1720 },
-        { arm: 94.5, weight: 2161 },
-        { arm: 96.9, weight: 2535 },
-        { arm: 102.0, weight: 2535 },
-        { arm: 102.0, weight: 1720 },
-        { arm: 94.5, weight: 1720 },
+        { arm: 94.5, weight: kg(780) },
+        { arm: 94.5, weight: kg(980) },
+        { arm: 96.9, weight: kg(1150) },
+        { arm: 102.0, weight: kg(1150) },
+        { arm: 102.0, weight: kg(780) },
+        { arm: 94.5, weight: kg(780) },
       ],
       source: "AFM DA 40 Rev. 7 Sección 2.8 / 6.4.4 y TCDS EASA.IM.A.022 Issue 24",
       verificationStatus: "estimated",

@@ -203,8 +203,8 @@ Cada aeronave tiene su página con estaciones, envolvente, fuentes y FAQ en [che
 | Cessna 152                | FAA 3A19      | 1,670           | estimado      | [es](https://checkcg.com/es/cessna-152/)               |
 | Piper PA-28-161 Warrior   | FAA 2A13      | 2,440           | parcial       | [es](https://checkcg.com/es/piper-pa-28-161-warrior/)  |
 | Piper PA-38-112 Tomahawk  | FAA A18SO     | 1,670           | parcial       | [es](https://checkcg.com/es/piper-pa-38-112-tomahawk/) |
-| Tecnam P2008 JC           | EASA.A.583    | 1,388           | estimado      | [es](https://checkcg.com/es/tecnam-p2008-jc/)          |
-| Tecnam P2002 JF           | EASA.A.006    | 1,278           | estimado      | [es](https://checkcg.com/es/tecnam-p2002-jf/)          |
+| Tecnam P2008 JC           | EASA.A.583    | 1,389           | estimado      | [es](https://checkcg.com/es/tecnam-p2008-jc/)          |
+| Tecnam P2002 JF           | EASA.A.006    | 1,279           | estimado      | [es](https://checkcg.com/es/tecnam-p2002-jf/)          |
 | Diamond DA20-C1           | EASA.IM.A.223 | 1,653           | estimado      | [es](https://checkcg.com/es/diamond-da20-c1/)          |
 | Diamond DA40 (IO-360)     | EASA.IM.A.022 | 2,535           | estimado      | [es](https://checkcg.com/es/diamond-da40-180/)         |
 

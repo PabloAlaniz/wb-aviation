@@ -46,8 +46,8 @@ CheckCG does the math, draws your loading on the official CG envelope and warns 
 | Cessna 152                | FAA 3A19      | 1,670            | estimated        |
 | Piper PA-28-161 Warrior   | FAA 2A13      | 2,440            | partial          |
 | Piper PA-38-112 Tomahawk  | FAA A18SO     | 1,670            | partial          |
-| Tecnam P2008 JC           | EASA.A.583    | 1,388            | estimated        |
-| Tecnam P2002 JF           | EASA.A.006    | 1,278            | estimated        |
+| Tecnam P2008 JC           | EASA.A.583    | 1,389            | estimated        |
+| Tecnam P2002 JF           | EASA.A.006    | 1,279            | estimated        |
 | Diamond DA20-C1           | EASA.IM.A.223 | 1,653            | estimated        |
 | Diamond DA40 (IO-360)     | EASA.IM.A.022 | 2,535            | estimated        |
 

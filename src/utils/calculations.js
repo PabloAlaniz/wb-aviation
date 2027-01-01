@@ -10,6 +10,23 @@ import { trimNumber } from "./units"
 const FUEL_TOLERANCE_LBS = 1e-6
 
 /**
+ * Weights this close (lbs) to a limit still count as within it. Limits
+ * certified in kg are stored as their exact lbs conversion and loads entered
+ * in kg are converted one by one, so a loading at the limit can sum a few
+ * ulps above it.
+ */
+export const WEIGHT_TOLERANCE_LBS = 1e-6
+
+/**
+ * Whether a weight is above a weight limit (both in lbs).
+ * @param {number} weight
+ * @param {number} limit
+ */
+export function exceedsWeightLimit(weight, limit) {
+  return weight > limit + WEIGHT_TOLERANCE_LBS
+}
+
+/**
  * Check if a point (CG, weight) is inside the CG envelope
  * Uses ray casting algorithm
  * @param {number} cg - Center of gravity position (arm)
@@ -149,7 +166,7 @@ export function calculateWeightBalance(aircraft, weights) {
   const centerOfGravity = calculateCG(totalMoment, totalWeight)
 
   // Validate limits
-  const isWeightOk = totalWeight <= aircraft.maxWeight
+  const isWeightOk = !exceedsWeightLimit(totalWeight, aircraft.maxWeight)
   const isCgOk = isPointInEnvelope(centerOfGravity, totalWeight, aircraft.cgEnvelope?.points || [])
 
   return {
@@ -177,10 +194,10 @@ export function validateSafetyConditions(aircraft, totalWeight, centerOfGravity)
   const errors = []
 
   // Weight checks
-  if (totalWeight > aircraft.maxWeight) {
+  if (exceedsWeightLimit(totalWeight, aircraft.maxWeight)) {
     errors.push({
       type: "weight",
-      message: `Peso excede máximo permitido (${aircraft.maxWeight} lbs)`,
+      message: `Peso excede máximo permitido (${trimNumber(aircraft.maxWeight, 1)} lbs)`,
       value: totalWeight,
       limit: aircraft.maxWeight,
     })
@@ -512,10 +529,13 @@ export function buildLandingReport(aircraft, phases) {
   const { landing, zeroFuel } = phases
   const fp = m.flightPhases
 
-  if (aircraft.maxLandingWeight !== undefined && landing.totalWeight > aircraft.maxLandingWeight) {
+  if (
+    aircraft.maxLandingWeight !== undefined &&
+    exceedsWeightLimit(landing.totalWeight, aircraft.maxLandingWeight)
+  ) {
     errors.push({
       type: "landing-weight",
-      message: fp.overMaxLandingWeight(aircraft.maxLandingWeight),
+      message: fp.overMaxLandingWeight(trimNumber(aircraft.maxLandingWeight, 1)),
       value: landing.totalWeight,
       limit: aircraft.maxLandingWeight,
       severity: "high",
@@ -540,11 +560,11 @@ export function buildLandingReport(aircraft, phases) {
   }
   if (
     aircraft.maxZeroFuelWeight !== undefined &&
-    zeroFuel.totalWeight > aircraft.maxZeroFuelWeight
+    exceedsWeightLimit(zeroFuel.totalWeight, aircraft.maxZeroFuelWeight)
   ) {
     errors.push({
       type: "zero-fuel-weight",
-      message: fp.overMaxZeroFuelWeight(aircraft.maxZeroFuelWeight),
+      message: fp.overMaxZeroFuelWeight(trimNumber(aircraft.maxZeroFuelWeight, 1)),
       value: zeroFuel.totalWeight,
       limit: aircraft.maxZeroFuelWeight,
       severity: "high",
@@ -618,10 +638,13 @@ export function buildRampIssues(aircraft, phases, weights) {
   const errors = []
   const fp = m.flightPhases
 
-  if (aircraft.maxRampWeight !== undefined && phases.ramp.totalWeight > aircraft.maxRampWeight) {
+  if (
+    aircraft.maxRampWeight !== undefined &&
+    exceedsWeightLimit(phases.ramp.totalWeight, aircraft.maxRampWeight)
+  ) {
     errors.push({
       type: "ramp-weight",
-      message: fp.overMaxRampWeight(aircraft.maxRampWeight),
+      message: fp.overMaxRampWeight(trimNumber(aircraft.maxRampWeight, 1)),
       value: phases.ramp.totalWeight,
       limit: aircraft.maxRampWeight,
       severity: "high",

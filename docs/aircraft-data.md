@@ -99,7 +99,7 @@ El combustible de puesta en marcha y rodaje lo ingresa el piloto: `applyTaxiFuel
 
 1. Conseguir el TCDS en [el sitio de la FAA](https://drs.faa.gov/) y, si es posible, el POH/AFM.
 2. Crear la entrada en `src/data/aircraft.js` siguiendo la estructura de arriba. El selector de aeronaves (`aircraftOptions`) se actualiza solo.
-3. Verificar unidades: **lbs y pulgadas**. Si la fuente usa kg/mm, convertir y documentarlo.
+3. Verificar unidades: **lbs y pulgadas**. Si la fuente usa kg/mm, convertir y documentarlo. Los límites de peso certificados en kg (máximos, estaciones, vértices de la envolvente) se cargan con `kg()`, que guarda la conversión exacta: `maxWeight: kg(630)`.
 4. Construir `cgEnvelope.points` en sentido horario o antihorario, cerrando el polígono.
 5. Marcar `dataReliability` honestamente y completar `pendingVerification`.
 6. Agregar tests en `src/utils/` que validen un cálculo de ejemplo del POH contra el resultado de `calculateWeightBalance` (ver `calculations.test.js`).
@@ -126,11 +126,12 @@ Criterios usados en el catálogo:
 - Cada entrada modela **una** configuración (p. ej. MTOW básico, tanques estándar); las demás se listan en `pendingVerification`.
 - Si el límite de CG vale "para todos los pesos", el borde inferior de la envolvente es un piso de graficación (se indica en un comentario), no un límite.
 - Fuentes métricas (Tecnam, Diamond): 1 kg = 2.20462 lbs, 1 m = 39.3701 in; los límites de CG se redondean a 0.01" hacia adentro del rango. Los valores originales y la conversión quedan en comentarios.
+- Los límites de peso certificados en kg no se redondean a lbs enteras: se guardan con `kg()` (630 kg → 1388.91 lbs), para que una carga justo en el valor certificado quede dentro del límite. `src/data/metricLimits.test.js` lo verifica por aeronave.
 - `totalProduced` admite un texto corto (`"s/d"`) cuando no hay un dato público confiable.
 
 Aero Boero AB-115/AB-180: no se cargaron. El AB-115 tiene límites en la especificación de tipo brasileña EA-8905 (ANAC Brasil), pero no se encontró manual de vuelo ni ejemplo de peso vacío/brazo; del AB-180 solo hay una transcripción no oficial del manual con un MTOW que difiere de otras fuentes.
 
-> Nota: `isPointInEnvelope` (ray casting) considera fuera de la envolvente un punto exactamente sobre el borde superior (peso = máximo). Los tests de ejemplos del POH que cargan justo al peso máximo verifican el CG apenas por debajo de ese borde.
+> Nota: un punto sobre el borde de la envolvente (p. ej. peso = máximo) cuenta como dentro, y los pesos se comparan contra sus límites con una tolerancia de 0.000001 lbs (`WEIGHT_TOLERANCE_LBS`) que absorbe el error de coma flotante de las conversiones.
 
 ## Dónde se usa cada campo
 

@@ -32,7 +32,7 @@ The app is **data-driven**: adding an aircraft usually means **adding data, not 
 
 1. Get the official **TCDS** ([FAA DRS](https://drs.faa.gov/), EASA) and, if possible, the **POH/AFM** weight & balance section.
 2. Add the entry to `src/data/aircraft.js`, using an existing aircraft of the same class as a template. The aircraft selector updates by itself.
-3. Use **lbs and inches**. If the source uses kg/mm, convert and say so in `metadata`.
+3. Use **lbs and inches**. If the source uses kg/mm, convert and say so in `metadata`. Enter weight limits certified in kg with `kg()` (exact conversion, e.g. `maxWeight: kg(630)`), not as rounded lbs.
 4. Build `cgEnvelope.points` as a closed polygon (the last point repeats the first).
 5. Be honest about `metadata.dataReliability` (`verified-complete` / `verified-partial` / `estimated`) and list anything unverified in `dataValidation.pendingVerification`. Users see it.
 6. Add a test that runs a POH example loading through `calculateWeightBalance` (see `src/utils/calculations.test.js`).
