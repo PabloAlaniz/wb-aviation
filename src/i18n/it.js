@@ -19,7 +19,6 @@ export const it = {
     clearWeights: "Azzera le masse",
     resultsCardTitle: "Risultati del calcolo",
     resultsCardDescription: "Massa totale e centro di gravità",
-    noAircraftSelected: "Seleziona un aeromobile per vedere i risultati",
     envelopeSectionTitle: "Inviluppo del centro di gravità",
     envelopeCaption:
       "Il punto nero indica la condizione attuale di massa e CG. Le linee tratteggiate indicano le coordinate esatte. L'aeromobile può operare in sicurezza solo se il punto si trova all'interno dell'area ombreggiata.",

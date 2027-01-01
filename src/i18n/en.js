@@ -19,7 +19,6 @@ export const en = {
     clearWeights: "Clear weights",
     resultsCardTitle: "Calculation Results",
     resultsCardDescription: "Total weight and center of gravity",
-    noAircraftSelected: "Select an aircraft to see the results",
     envelopeSectionTitle: "Center of Gravity Envelope",
     envelopeCaption:
       "The black dot shows the current weight and CG condition. The dashed lines indicate the exact coordinates. The aircraft is safe to operate only if the dot is inside the shaded area.",

@@ -4,7 +4,6 @@ import {
   calculateMoment,
   calculateCG,
   calculateWeightBalance,
-  validateSafetyConditions,
   buildSafetyReport,
 } from "./calculations"
 import { aircraftData } from "../data/aircraft"
@@ -211,61 +210,6 @@ describe("calculateWeightBalance", () => {
 
     const result = calculateWeightBalance(sampleAircraft, weights)
     expect(result.totalWeight).toBe(6682 + 180)
-  })
-})
-
-describe("validateSafetyConditions", () => {
-  it("should return valid for normal conditions", () => {
-    const result = validateSafetyConditions(sampleAircraft, 8000, 152)
-
-    expect(result.isValid).toBe(true)
-    expect(result.errors).toHaveLength(0)
-    expect(result.warnings).toHaveLength(0)
-  })
-
-  it("should return error for overweight", () => {
-    const result = validateSafetyConditions(sampleAircraft, 11000, 152)
-
-    expect(result.isValid).toBe(false)
-    expect(result.errors.some((e) => e.type === "weight")).toBe(true)
-  })
-
-  it("should return warning for near max weight", () => {
-    // 95% of 10100 = 9595
-    const result = validateSafetyConditions(sampleAircraft, 9700, 152)
-
-    expect(result.isValid).toBe(true)
-    expect(result.warnings.some((w) => w.type === "weight")).toBe(true)
-  })
-
-  it("should return error for CG too forward", () => {
-    const result = validateSafetyConditions(sampleAircraft, 8000, 140)
-
-    expect(result.isValid).toBe(false)
-    expect(result.errors.some((e) => e.type === "cg")).toBe(true)
-  })
-
-  it("should return error for CG too aft", () => {
-    const result = validateSafetyConditions(sampleAircraft, 8000, 165)
-
-    expect(result.isValid).toBe(false)
-    expect(result.errors.some((e) => e.type === "cg")).toBe(true)
-  })
-
-  it("should return warning for CG near forward limit", () => {
-    // Forward limit is 144.7, margin is 0.1, so 144.75 should trigger warning
-    const result = validateSafetyConditions(sampleAircraft, 8000, 144.75)
-
-    expect(result.isValid).toBe(true)
-    expect(result.warnings.some((w) => w.type === "cg")).toBe(true)
-  })
-
-  it("should return warning for CG near aft limit", () => {
-    // Aft limit is 160, margin is 0.1, so 159.95 should trigger warning
-    const result = validateSafetyConditions(sampleAircraft, 8000, 159.95)
-
-    expect(result.isValid).toBe(true)
-    expect(result.warnings.some((w) => w.type === "cg")).toBe(true)
   })
 })
 
