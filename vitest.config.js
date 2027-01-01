@@ -14,8 +14,7 @@ export default defineConfig({
     coverage: {
       include: ["src/**/*.{js,jsx}"],
       exclude: ["src/pages/**", "src/layouts/**", "src/**/*.astro", "src/components/AppIsland.jsx"],
-      // json-summary feeds .github/workflows/report-coverage.yml (coverage/coverage-summary.json)
-      reporter: ["text", "html", "json-summary"],
+      reporter: ["text", "html"],
       // `npm run test:coverage` (CI) fails below these. The overall floor is
       // low because tests pin one locale, so the other catalogs never run;
       // the code that decides a loading is held to a higher bar.
