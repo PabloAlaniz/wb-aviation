@@ -1,9 +1,9 @@
 name: Report coverage
 
+# Pull requests get their coverage check from the CI workflow.
 on:
   push:
     branches: [main]
-  pull_request:
 
 permissions:
   contents: read
@@ -34,7 +34,6 @@ jobs:
         continue-on-error: true
 
       - name: Report coverage to dashboard
-        if: github.ref == 'refs/heads/main'
         env:
           DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
           TOKEN: ${{ secrets.COVERAGE_API_TOKEN }}

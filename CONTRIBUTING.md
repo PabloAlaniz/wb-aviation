@@ -17,13 +17,13 @@ npm run dev           # http://localhost:4321
 
 ## Before opening a PR
 
-CI runs `format:check`, `lint`, `typecheck`, `test` and `build`. To avoid surprises, run locally:
+CI runs `format:check`, `lint`, `typecheck`, `test:coverage` and `build`. To avoid surprises, run locally:
 
 ```bash
-npm run format && npm run lint && npm run typecheck && npm test && npm run build
+npm run format && npm run lint && npm run typecheck && npm run test:coverage && npm run build
 ```
 
-- Keep or raise test coverage. `src/utils/calculations.js` is safety-critical and must stay tested.
+- Keep or raise test coverage. `test:coverage` fails below the thresholds in `vitest.config.js`; the bar is highest for `src/utils/calculations.js`, which is safety-critical and must stay tested.
 - Use descriptive commits in the `type: summary` style (`feat:`, `fix:`, `docs:`).
 
 ## Add an aircraft
