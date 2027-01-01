@@ -22,6 +22,7 @@ import {
   aircraftDatasetJsonLd,
   aircraftFaq,
   breadcrumbJsonLd,
+  combinedLimitRows,
   envelopeRows,
   faqPageJsonLd,
   formatArm,
@@ -50,6 +51,7 @@ const pathFor = (locale: RouteLocale) => aircraftPath(locale, id)
 const maxWeight = formatWeight(aircraft.maxWeight, lang)
 const faq = aircraftFaq(aircraft, m, lang)
 const stations = stationRows(aircraft, m)
+const combinedLimits = combinedLimitRows(aircraft, m)
 const envelope = envelopeRows(aircraft)
 const meta = aircraft.metadata
 const otherAircraft = aircraftGroups
@@ -170,6 +172,13 @@ const td = "border-b border-gray-200 px-3 py-1.5"
             </tbody>
           </table>
         </div>
+        {
+          combinedLimits.map((limit) => (
+            <p class="mt-2 text-sm text-gray-600">
+              {s.combinedMax(limit.label, formatNumber(limit.max, lang, 0))}
+            </p>
+          ))
+        }
       </section>
 
       <section>

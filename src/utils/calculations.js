@@ -3,7 +3,7 @@
  * Extracted for testing and reusability
  */
 import { messages as m } from "../i18n"
-import { resolveStationLabel } from "./stationLabel"
+import { resolveCombinedLabel, resolveStationLabel } from "./stationLabel"
 import { trimNumber } from "./units"
 
 /** Fuel amounts this close (lbs) are equal: absorbs floating-point leftovers. */
@@ -507,6 +507,24 @@ export function buildLandingReport(aircraft, phases) {
       severity: "medium",
     })
   }
+  // Combustible previsto al aterrizar por debajo de la reserva de referencia
+  // de la aeronave. Es un aviso: la reserva exigible depende de cada vuelo.
+  const reserve = aircraft.safetyFactors?.recommendedReserve?.fuel
+  const fuelAtLanding = phases.fuelLoaded - phases.fuelBurn
+  if (
+    reserve !== undefined &&
+    phases.fuelLoaded > 0 &&
+    !phases.burnExceedsFuel &&
+    fuelAtLanding < reserve - FUEL_TOLERANCE_LBS
+  ) {
+    warnings.push({
+      type: "landing-fuel-reserve",
+      message: fp.fuelBelowReserve(trimNumber(fuelAtLanding, 0), trimNumber(reserve, 0)),
+      value: fuelAtLanding,
+      limit: reserve,
+      severity: "medium",
+    })
+  }
   // Planificar quemar más combustible del cargado es un error de planificación
   if (phases.burnExceedsFuel) {
     errors.push({
@@ -526,8 +544,9 @@ const STATION_MAX_TOLERANCE_LBS = 0.01
 
 /**
  * Stations loaded above their declared maximum (baggage compartment limit,
- * usable fuel capacity). One error per station; stations without `max` are
- * not checked.
+ * usable fuel capacity) and groups of stations above their combined maximum
+ * (`combinedLimits`, e.g. baggage areas 1 + 2). One error per station and
+ * per group; stations without `max` are not checked.
  * @param {import('../types').Aircraft} aircraft
  * @param {import('../types').StationWeights} weights - Ramp station weights (raw strings)
  * @returns {import('../types').SafetyIssue[]} errors
@@ -547,6 +566,20 @@ export function buildStationLimitIssues(aircraft, weights) {
       message: m.margins.stationOverMax(label, trimNumber(weight, 1), trimNumber(station.max, 1)),
       value: weight,
       limit: station.max,
+      severity: "high",
+    })
+  }
+  for (const limit of aircraft.combinedLimits ?? []) {
+    const total = limit.keys.reduce((sum, key) => sum + parseStationWeight(weights[key]), 0)
+    if (total <= limit.max + STATION_MAX_TOLERANCE_LBS) continue
+    const label = resolveCombinedLabel(aircraft, limit, m)
+    errors.push({
+      type: "combined-max",
+      station: limit.keys.join("+"),
+      label,
+      message: m.margins.combinedOverMax(label, trimNumber(total, 1), trimNumber(limit.max, 1)),
+      value: total,
+      limit: limit.max,
       severity: "high",
     })
   }

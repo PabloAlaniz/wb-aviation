@@ -81,6 +81,19 @@ export function localizeLandingIssue(issue, units, phases) {
             trimNumber(weightToDisplay(issue.limit, units), 1),
             unit
           )
+    case "combined-max":
+      return issue.label === undefined || issue.value === undefined || issue.limit === undefined
+        ? issue.message
+        : m.margins.combinedOverMax(
+            issue.label,
+            trimNumber(weightToDisplay(issue.value, units), 1),
+            trimNumber(weightToDisplay(issue.limit, units), 1),
+            unit
+          )
+    case "landing-fuel-reserve":
+      return issue.value === undefined || issue.limit === undefined
+        ? issue.message
+        : fp.fuelBelowReserve(kg(issue.value), kg(issue.limit), unit)
     case "ramp-weight":
       return issue.limit === undefined ? issue.message : fp.overMaxRampWeight(kg(issue.limit), unit)
     case "taxi-exceeds-fuel":

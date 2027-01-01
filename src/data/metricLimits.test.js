@@ -120,7 +120,8 @@ describe.each(METRIC_AIRCRAFT)("$id: limits certified in kg", (spec) => {
     for (const [station, kg] of Object.entries(spec.baggage)) {
       expect(buildStationLimitIssues(aircraft, { [station]: fromKg(kg) })).toEqual([])
       const over = buildStationLimitIssues(aircraft, { [station]: fromKg(kg + 0.1) })
-      expect(over.map((issue) => issue.station)).toEqual([station])
+      const stations = over.filter((issue) => issue.type === "station-max")
+      expect(stations.map((issue) => issue.station)).toEqual([station])
     }
   })
 

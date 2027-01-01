@@ -25,7 +25,7 @@ CheckCG does the math, draws your loading on the official CG envelope and warns 
 - **Your own aircraft by registration**: use the empty weight and arm from your W&B report, not the POH example.
 - **Printable load sheet / PDF**, plus a link and QR code to share a calculation.
 - **School mode**: instructors share their whole fleet with students in one link.
-- **Safety alerts** near max weight and CG limits, with a data-reliability badge per aircraft.
+- **Safety alerts** near max weight and CG limits, for station and combined baggage maximums and for low fuel at landing, with a data-reliability badge per aircraft.
 - **Load margins**: payload still available, how much fuel you can still add and which limit caps it, and fuel at landing.
 - **Advice to get back within limits**: how far off the weight or CG is, and the smallest change to baggage or fuel that fixes it.
 - **CG travel on the envelope chart**: how the CG moves as each station is loaded, the real fuel-burn curve down to zero fuel, and a check that it never leaves the envelope in flight.

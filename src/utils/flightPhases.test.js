@@ -7,6 +7,7 @@ import {
   applyTaxiFuel,
   buildRampIssues,
 } from "./calculations"
+import { localizeLandingIssue } from "./safetyDisplay"
 import { aircraftData } from "../data/aircraft"
 
 const e90 = aircraftData["king-air-echo-90"]
@@ -197,6 +198,75 @@ describe("buildLandingReport", () => {
     const report = buildLandingReport(aircraft, phases)
     expect(report.errors.map((e) => e.type)).toContain("landing-cg")
     expect(report.warnings.map((e) => e.type)).toContain("zero-fuel-cg")
+  })
+})
+
+describe("fuel reserve at landing", () => {
+  const c152 = aircraftData["cessna-152"]
+  const reserve = c152.safetyFactors.recommendedReserve.fuel // 30 lbs
+  const landingWarnings = (weights, burn, aircraft = c152) =>
+    buildLandingReport(aircraft, calculateFlightPhases(aircraft, weights, burn)).warnings.filter(
+      (issue) => issue.type === "landing-fuel-reserve"
+    )
+
+  it("warns when the fuel left at landing is below the reference reserve", () => {
+    const [warning] = landingWarnings({ pilot: "170", fuel: "100" }, "80")
+
+    expect(warning).toEqual({
+      type: "landing-fuel-reserve",
+      message:
+        "Combustible al aterrizar (20 lbs) por debajo de la reserva de referencia (30 lbs): verificá la reserva que exige tu vuelo",
+      value: 20,
+      limit: reserve,
+      severity: "medium",
+    })
+  })
+
+  it("does not block the landing verdict", () => {
+    const phases = calculateFlightPhases(c152, { pilot: "170", fuel: "100" }, "80")
+    expect(buildLandingReport(c152, phases).isLandingOk).toBe(true)
+  })
+
+  it("stays quiet with the reserve on board at landing", () => {
+    expect(landingWarnings({ pilot: "170", fuel: "100" }, "70")).toEqual([]) // exactly 30 lbs
+    expect(landingWarnings({ pilot: "170", fuel: "100" }, "0")).toEqual([])
+  })
+
+  it("counts the taxi fuel", () => {
+    const phases = calculateFlightPhases(c152, { pilot: "170", fuel: "100" }, "65", "10")
+    const types = buildLandingReport(c152, phases).warnings.map((issue) => issue.type)
+    expect(types).toContain("landing-fuel-reserve") // 100 − 10 − 65 = 25 lbs
+  })
+
+  it("warns about a takeoff with less than the reserve even without a planned burn", () => {
+    expect(landingWarnings({ pilot: "170", fuel: "20" }, "0")).toHaveLength(1)
+  })
+
+  it("stays quiet before any fuel is entered", () => {
+    expect(landingWarnings({ pilot: "170" }, "0")).toEqual([])
+  })
+
+  it("leaves a burn larger than the fuel on board to its own error", () => {
+    const phases = calculateFlightPhases(c152, { pilot: "170", fuel: "50" }, "80")
+    const report = buildLandingReport(c152, phases)
+    expect(report.errors.map((issue) => issue.type)).toContain("burn-exceeds-fuel")
+    expect(report.warnings.map((issue) => issue.type)).not.toContain("landing-fuel-reserve")
+  })
+
+  it("is skipped for aircraft data without a reference reserve", () => {
+    const aircraft = { ...c152, safetyFactors: undefined }
+    expect(landingWarnings({ pilot: "170", fuel: "100" }, "80", aircraft)).toEqual([])
+  })
+
+  it("is shown in kg in metric units", () => {
+    const phases = calculateFlightPhases(c152, { pilot: "170", fuel: "100" }, "80")
+    const [warning] = landingWarnings({ pilot: "170", fuel: "100" }, "80")
+
+    expect(localizeLandingIssue(warning, "metric", phases)).toBe(
+      "Combustible al aterrizar (9 kg) por debajo de la reserva de referencia (14 kg): verificá la reserva que exige tu vuelo"
+    )
+    expect(localizeLandingIssue(warning, "imperial", phases)).toBe(warning.message)
+    expect(localizeLandingIssue({ type: "landing-fuel-reserve", message: "m" }, "metric")).toBe("m")
   })
 })
 

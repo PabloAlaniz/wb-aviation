@@ -18,6 +18,7 @@ const kg = (value) => value / KG_PER_LB
  * - loadStations: ordered UI config for the load form ({ key, labelKey, max?, placeholder })
  *   labelKey points into the i18n `stations` namespace (e.g. "stations.pilot");
  *   max and placeholder are in lbs
+ * - combinedLimits (optional): [{ keys, max }], max total load (lbs) across stations
  * - cgLimits: { forward, aft } in inches
  * - cgEnvelope.points: closed polygon of { arm, weight } pairs
  * - safetyFactors, metadata and dataValidation (see docs/aircraft-data.md)
@@ -629,6 +630,9 @@ export const aircraftData = {
       },
     ],
 
+    // POH 172S Sección 6: el total de las áreas de equipaje 1 y 2 no supera 120 lbs
+    combinedLimits: [{ keys: ["baggage1", "baggage2"], max: 120 }],
+
     // Envolvente categoría normal (lbs vs pulgadas aft of datum)
     cgEnvelope: {
       points: [
@@ -742,6 +746,9 @@ export const aircraftData = {
       },
     ],
 
+    // POH 152 Fig. 6-3: el total de las áreas de equipaje 1 y 2 no supera 120 lbs
+    combinedLimits: [{ keys: ["baggage1", "baggage2"], max: 120 }],
+
     // Envolvente categoría utilitaria según TCDS 3A19 / POH 152 Sección 2.
     // El borde inferior (1000 lbs) es solo el piso del gráfico del POH (Fig. 6-8), no un límite.
     cgEnvelope: {
@@ -776,7 +783,6 @@ export const aircraftData = {
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
         'Tanques long range (37.5 gal usables a 39.5") no modelados: solo tanques estándar',
         "Peso de rampa 1675 lbs (5 lbs para puesta en marcha y rodaje) no modelado",
-        "Límite combinado de equipaje (áreas 1 + 2 ≤ 120 lbs) no validado automáticamente",
         "Asiento infantil opcional en área 1 no modelado",
       ],
     },
@@ -1228,6 +1234,9 @@ export const aircraftData = {
       },
     ],
 
+    // AFM Fig. 6.7: equipaje + extensión no superan 44 lbs (20 kg) en total
+    combinedLimits: [{ keys: ["baggage1", "baggage2"], max: kg(20) }],
+
     // Rango constante (rectángulo). El borde inferior (1200 lbs) es el piso del
     // gráfico de momentos del AFM (Fig. 6.8), no un límite declarado.
     cgEnvelope: {
@@ -1261,7 +1270,6 @@ export const aircraftData = {
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
         "Configuración 800 kg (Suplemento 4, hélice Sensenich; envolvente 205-309 mm a 800 kg) no modelada",
         "S/N C0001 a C0013 (21.3 gal usables) y tanque Dwg. 22-2813 (20.0 gal usables) tienen menos combustible usable",
-        "Límite combinado de equipaje (equipaje + extensión ≤ 44 lbs) no validado automáticamente",
         "TCDS FAA TA4CH no consultado (solo EASA)",
       ],
     },

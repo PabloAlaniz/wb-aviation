@@ -54,6 +54,10 @@ Si `dataReliability` no es `verified-complete`, la UI muestra automáticamente u
     { key: "fuel", labelKey: "stations.fuel", max: 318, placeholder: "1500", fullWidth: true, isFuel: true },
   ],
 
+  // Opcional: máximo total (lbs) entre varias estaciones, además del max de
+  // cada una. Citar la fuente. Se valida en el veredicto y se muestra en el formulario.
+  combinedLimits: [{ keys: ["baggage1", "baggage2"], max: 120 }],
+
   // Envolvente de CG: polígono cerrado (el último punto repite el primero).
   // El gráfico y la validación por ray-casting usan estos puntos.
   cgEnvelope: {
@@ -73,6 +77,7 @@ Si `dataReliability` no es `verified-complete`, la UI muestra automáticamente u
   safetyFactors: {
     weightMargin: 0.95,  // alerta arriba del 95% del peso máximo
     cgMargin: 0.1,       // alerta a menos de 0.1" de los límites de CG
+    // fuel: reserva de referencia (lbs); con menos que eso al aterrizar se avisa
     recommendedReserve: { fuel: 200, weight: 200 },
   },
 
@@ -92,6 +97,8 @@ Si `dataReliability` no es `verified-complete`, la UI muestra automáticamente u
 Las estaciones de combustible se identifican con `isFuel: true` en `loadStations` (puede haber varias, p. ej. tanques principales y auxiliares). Si ninguna está marcada, se usa la estación `fuel` si existe. El consumo se limita a `[0, combustible cargado]`; si se pide más de lo cargado, `buildLandingReport()` lo reporta como error.
 
 `buildLandingReport()` valida la envolvente al aterrizar (error), la envolvente sin combustible (advertencia) y, **solo si están declarados**, `maxLandingWeight` y `maxZeroFuelWeight`. No cargar estos valores sin una fuente oficial: si faltan, el chequeo se omite.
+
+También avisa (advertencia, no bloquea el veredicto) cuando el combustible previsto al aterrizar queda por debajo de `safetyFactors.recommendedReserve.fuel`. Es un valor orientativo por aeronave, no la reserva reglamentaria: la reserva exigible depende del vuelo y de la normativa, y el mensaje lo aclara.
 
 El combustible de puesta en marcha y rodaje lo ingresa el piloto: `applyTaxiFuel()` lo descuenta de las estaciones de combustible (peso **y** momento) para pasar de la condición de rampa a la de despegue, y `buildRampIssues()` valida `maxRampWeight` **solo si está declarado**.
 
@@ -142,6 +149,8 @@ Aero Boero AB-115/AB-180: no se cargaron. El AB-115 tiene límites en la especif
 | `cgEnvelope.points`                     | `isPointInEnvelope()` y `CGEnvelopeChart`                 |
 | `cgLimits`, `safetyFactors`, `metadata` | `buildSafetyReport()` (alertas)                           |
 | `loadStations[].isFuel`                 | `calculateFlightPhases()` (aterrizaje / ZFW)              |
+| `loadStations[].max`, `combinedLimits`  | `buildStationLimitIssues()` (máximos por estación)        |
+| `recommendedReserve.fuel`               | `buildLandingReport()` (aviso de reserva al aterrizar)    |
 | `maxLandingWeight`, `maxZeroFuelWeight` | `buildLandingReport()` (opcionales)                       |
 | `maxRampWeight`                         | `buildRampIssues()` (opcional)                            |
 | `metadata`, `dataValidation`            | `AircraftInfo` y `DataSources` (paneles informativos)     |

@@ -21,7 +21,9 @@ export interface CgLimits {
 }
 
 export interface RecommendedReserve {
+  /** Reference fuel reserve (lbs): less fuel than this at landing raises a warning. */
   fuel: number
+  /** Margin below maxWeight (lbs) under which reducing weight is recommended. */
   weight: number
 }
 
@@ -87,6 +89,14 @@ export interface LoadStation {
   isFuel?: boolean
 }
 
+/** Maximum total load across several stations (e.g. baggage areas 1 + 2). */
+export interface CombinedLimit {
+  /** Station keys whose loads are added up. */
+  keys: string[]
+  /** Maximum combined load, in lbs. */
+  max: number
+}
+
 /** Fuel burned by the aircraft; sets the density for volume entry. */
 export type FuelType = "avgas" | "jet-a"
 
@@ -114,6 +124,8 @@ export interface Aircraft {
   cgLimits: CgLimits
   stations: Record<string, number | string>
   loadStations: LoadStation[]
+  /** Limits on the total load of several stations. Optional. */
+  combinedLimits?: CombinedLimit[]
   cgEnvelope: CgEnvelope
   safetyFactors: SafetyFactors
   metadata: AircraftMetadata
@@ -148,7 +160,7 @@ export interface WeightBalanceResult {
 export interface SafetyIssue {
   type: string
   message: string
-  /** Station key the issue refers to ("station-max"). */
+  /** Station key the issue refers to ("station-max"; keys joined by "+" for "combined-max"). */
   station?: string
   /** Localized station name, to rebuild the message in other units. */
   label?: string

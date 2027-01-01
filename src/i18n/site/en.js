@@ -80,6 +80,8 @@ export const en = {
       station: "Station",
       arm: "Arm (in)",
       maxLoad: "Maximum (lbs)",
+      combinedMax: (/** @type {string} */ stations, /** @type {string} */ max) =>
+        `Combined maximum for ${stations}: ${max} lbs`,
       envelopeTitle: "CG envelope points",
       envelopeCaption: "Envelope polygon vertices (arm in inches aft of datum, weight in pounds).",
       point: "Point",

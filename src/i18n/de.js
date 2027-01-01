@@ -165,6 +165,11 @@ export const de = {
       /** @type {string} */ unit,
       /** @type {string|number} */ max
     ) => `${label} (${unit}, max. ${max})`,
+    combinedMax: (
+      /** @type {string} */ stations,
+      /** @type {string|number} */ max,
+      /** @type {string} */ unit
+    ) => `Kombinierter Höchstwert für ${stations}: ${max} ${unit}`,
     fuelInputMode: "Kraftstoff eingeben als",
     byWeight: "Masse",
     byVolume: "Volumen",
@@ -263,6 +268,12 @@ export const de = {
     chartBurnPath: "Kraftstoffverbrauch",
     cgLeavesEnvelopeInFlight: (/** @type {string|number} */ burned, unit = "lbs") =>
       `Der Schwerpunkt verlässt im Flug die Grenzen, nachdem etwa ${burned} ${unit} Kraftstoff verbraucht wurden`,
+    fuelBelowReserve: (
+      /** @type {string|number} */ remaining,
+      /** @type {string|number} */ reserve,
+      unit = "lbs"
+    ) =>
+      `Kraftstoff bei der Landung (${remaining} ${unit}) unter der Referenzreserve (${reserve} ${unit}): die für den Flug vorgeschriebene Reserve prüfen`,
   },
 
   margins: {
@@ -286,6 +297,13 @@ export const de = {
       /** @type {string|number} */ max,
       /** @type {string} */ unit = "lbs"
     ) => `${station}: ${value} ${unit} überschreitet den Höchstwert der Station (${max} ${unit})`,
+    combinedOverMax: (
+      /** @type {string} */ stations,
+      /** @type {string|number} */ value,
+      /** @type {string|number} */ max,
+      /** @type {string} */ unit = "lbs"
+    ) =>
+      `${stations}: ${value} ${unit} insgesamt überschreitet den kombinierten Höchstwert (${max} ${unit})`,
   },
 
   savedLoads: {
