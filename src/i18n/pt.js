@@ -19,7 +19,6 @@ export const pt = {
     clearWeights: "Limpar pesos",
     resultsCardTitle: "Resultados do Cálculo",
     resultsCardDescription: "Peso total e centro de gravidade",
-    noAircraftSelected: "Selecione uma aeronave para ver os resultados",
     envelopeSectionTitle: "Envelope do Centro de Gravidade",
     envelopeCaption:
       "O ponto preto mostra a condição atual de peso e CG. As linhas tracejadas indicam as coordenadas exatas. A aeronave está segura para operar somente se o ponto estiver dentro da área sombreada.",

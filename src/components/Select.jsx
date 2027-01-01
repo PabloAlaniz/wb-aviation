@@ -3,24 +3,6 @@ import { ChevronDown } from "lucide-react"
 
 /**
  * @param {{
- *   children: (state: {
- *     value: string,
- *     onValueChange: (value: string) => void,
- *     isOpen: boolean,
- *     setIsOpen: (open: boolean) => void,
- *   }) => import("react").ReactNode,
- *   value: string,
- *   onValueChange: (value: string) => void,
- * }} props
- */
-export function Select({ children, value, onValueChange }) {
-  const [isOpen, setIsOpen] = useState(false)
-
-  return <div className="relative">{children({ value, onValueChange, isOpen, setIsOpen })}</div>
-}
-
-/**
- * @param {{
  *   children?: import("react").ReactNode,
  *   onClick?: () => void,
  *   id?: string,
