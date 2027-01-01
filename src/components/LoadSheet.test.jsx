@@ -89,7 +89,8 @@ describe("LoadSheet", () => {
   })
 
   it("leaves the printed ramp row unassessed without a max ramp weight", () => {
-    renderWithTaxi(cessna, { ...emptyWeightsFor(cessna), pilot: "170", fuel: "240" }, "12")
+    const aircraft = { ...cessna, maxRampWeight: undefined }
+    renderWithTaxi(aircraft, { ...emptyWeightsFor(cessna), pilot: "170", fuel: "240" }, "12")
     expect(cells("sheet-phase-ramp")[3]).toBe("—")
   })
 

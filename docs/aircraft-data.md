@@ -117,6 +117,9 @@ El combustible de puesta en marcha y rodaje lo ingresa el piloto: `applyTaxiFuel
 | Clave                      | Aeronave                       | TCDS                   | Confiabilidad     |
 | -------------------------- | ------------------------------ | ---------------------- | ----------------- |
 | `king-air-echo-90`         | King Air Echo 90               | FAA 3A20               | verified-complete |
+| `king-air-b200`            | King Air B200 (ejecutivo)      | FAA A24CE              | estimated         |
+| `king-air-b200-medevac`    | King Air B200 (sanitario)      | FAA A24CE              | estimated         |
+| `beech-1900d`              | Beech 1900D                    | FAA A24CE              | estimated         |
 | `cessna-172s`              | Cessna 172S                    | FAA 3A12               | estimated         |
 | `cessna-152`               | Cessna 152                     | FAA 3A19 Rev. 50       | estimated         |
 | `piper-pa-28-161-warrior`  | Piper PA-28-161 Warrior II/III | FAA 2A13 Rev. 48       | verified-partial  |
