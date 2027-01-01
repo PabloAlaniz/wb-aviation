@@ -98,7 +98,7 @@ Las estaciones de combustible se identifican con `isFuel: true` en `loadStations
 
 `buildLandingReport()` valida la envolvente al aterrizar (error), la envolvente sin combustible (advertencia) y, **solo si están declarados**, `maxLandingWeight` y `maxZeroFuelWeight`. No cargar estos valores sin una fuente oficial: si faltan, el chequeo se omite.
 
-También avisa (advertencia, no bloquea el veredicto) cuando el combustible previsto al aterrizar queda por debajo de `safetyFactors.recommendedReserve.fuel`. Es un valor orientativo por aeronave, no la reserva reglamentaria: la reserva exigible depende del vuelo y de la normativa, y el mensaje lo aclara.
+También avisa (advertencia, no bloquea el veredicto) cuando el combustible previsto al aterrizar queda por debajo de `safetyFactors.recommendedReserve.fuel`. Es un valor orientativo por aeronave, no la reserva reglamentaria: la reserva exigible depende del vuelo y de la normativa, y el mensaje lo aclara. Criterio del catálogo: unos 45 minutos de crucero. Si el consumo no sale del POH/AFM, se anota la fuente en un comentario junto al valor y se lista en `pendingVerification`.
 
 El combustible de puesta en marcha y rodaje lo ingresa el piloto: `applyTaxiFuel()` lo descuenta de las estaciones de combustible (peso **y** momento) para pasar de la condición de rampa a la de despegue, y `buildRampIssues()` valida `maxRampWeight` **solo si está declarado**.
 

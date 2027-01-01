@@ -138,7 +138,10 @@ export const aircraftData = {
       weightMargin: 0.95, // 95% del peso máximo como alerta
       cgMargin: 0.1, // 0.1" de margen en límites de CG
       recommendedReserve: {
-        fuel: 200, // lbs; valor orientativo sin fuente documentada (ver pendingVerification)
+        // Unos 45 min de crucero. Business & Commercial Aviation (ago-1972, informe del E90)
+        // publica 48 gal/h en crucero de largo alcance y 69 gal/h en alta velocidad: a
+        // 6.7 lbs/gal son 241 y 347 lbs en 45 min. Se usa un valor intermedio.
+        fuel: 300,
         weight: 200, // lbs de margen de peso recomendado
       },
     },
@@ -151,7 +154,7 @@ export const aircraftData = {
         "Estaciones de carga específicas para otras aeronaves",
         "Verificación de número de serie específico para validación de peso vacío",
         "Pesos máximos de aterrizaje y sin combustible (MLW/MZFW) según TCDS 3A20 (no cargados: no se validan)",
-        "Reserva de combustible de referencia (200 lbs): valor orientativo sin fuente documentada; calcule la reserva con los consumos del POH y la normativa de su operación",
+        "Reserva de combustible de referencia (300 lbs): unos 45 min entre el consumo de crucero de largo alcance (48 gal/h) y el de alta velocidad (69 gal/h) publicados para el E90; no sale del POH: calcule la reserva con los consumos del manual y la normativa de su operación",
       ],
     },
   },
@@ -266,7 +269,10 @@ export const aircraftData = {
       weightMargin: 0.95,
       cgMargin: 0.1,
       recommendedReserve: {
-        fuel: 400, // lbs; valor orientativo sin fuente documentada (ver pendingVerification)
+        // Unos 45 min de crucero. Consumos publicados para el B200 (jetav.com, ficha de
+        // performance): 339 lbs/h en largo alcance (FL290) y 700 lbs/h en alta velocidad
+        // (FL220), o sea 254 y 525 lbs en 45 min. Se usa un valor intermedio.
+        fuel: 400,
         weight: 200,
       },
     },
@@ -280,7 +286,7 @@ export const aircraftData = {
         "Peso máximo sin combustible: la planilla usa 10,400 lbs; verificar el de su número de serie y modificaciones",
         "Envolvente de CG contra el POH vigente (límites del TCDS A24CE)",
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
-        "Reserva de combustible de referencia (400 lbs): valor orientativo sin fuente documentada; calcule la reserva con los consumos del POH y la normativa de su operación",
+        "Reserva de combustible de referencia (400 lbs): unos 45 min entre el consumo de crucero de largo alcance (339 lbs/h) y el de alta velocidad (700 lbs/h) publicados para el B200; no sale del POH: calcule la reserva con los consumos del manual y la normativa de su operación",
       ],
     },
   },
@@ -392,7 +398,10 @@ export const aircraftData = {
       weightMargin: 0.95,
       cgMargin: 0.1,
       recommendedReserve: {
-        fuel: 400, // lbs; valor orientativo sin fuente documentada (ver pendingVerification)
+        // Unos 45 min de crucero. Consumos publicados para el B200 (jetav.com, ficha de
+        // performance): 339 lbs/h en largo alcance (FL290) y 700 lbs/h en alta velocidad
+        // (FL220), o sea 254 y 525 lbs en 45 min. Se usa un valor intermedio.
+        fuel: 400,
         weight: 200,
       },
     },
@@ -406,7 +415,7 @@ export const aircraftData = {
         "Peso máximo sin combustible: la planilla usa 10,400 lbs; verificar el de su número de serie y modificaciones",
         "Envolvente de CG contra el POH vigente (límites del TCDS A24CE)",
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
-        "Reserva de combustible de referencia (400 lbs): valor orientativo sin fuente documentada; calcule la reserva con los consumos del POH y la normativa de su operación",
+        "Reserva de combustible de referencia (400 lbs): unos 45 min entre el consumo de crucero de largo alcance (339 lbs/h) y el de alta velocidad (700 lbs/h) publicados para el B200; no sale del POH: calcule la reserva con los consumos del manual y la normativa de su operación",
       ],
     },
   },
@@ -530,7 +539,10 @@ export const aircraftData = {
       weightMargin: 0.95,
       cgMargin: 0.1,
       recommendedReserve: {
-        fuel: 500, // lbs; valor orientativo sin fuente documentada (ver pendingVerification)
+        // Unos 45 min de crucero. Consumos publicados para el 1900D (jetav.com, ficha de
+        // performance): 536 lbs/h en largo alcance y 746 lbs/h en alta velocidad (FL250),
+        // o sea 402 y 560 lbs en 45 min. Se usa un valor intermedio.
+        fuel: 500,
         weight: 200,
       },
     },
@@ -544,7 +556,7 @@ export const aircraftData = {
         'Tabla de momentos de combustible por cantidad (se usa el brazo de tanques llenos, 295.72")',
         "Límites de carga de cada compartimiento de equipaje",
         "Peso vacío y brazo de la aeronave individual (obligatorio: W&B Report propio)",
-        "Reserva de combustible de referencia (500 lbs): valor orientativo sin fuente documentada; calcule la reserva con los consumos del POH y la normativa de su operación",
+        "Reserva de combustible de referencia (500 lbs): unos 45 min entre el consumo de crucero de largo alcance (536 lbs/h) y el de alta velocidad (746 lbs/h) publicados para el 1900D; no sale del POH: calcule la reserva con los consumos del manual y la normativa de su operación",
       ],
     },
   },
